@@ -2764,6 +2764,8 @@ a:focus-visible {
 .grand-title-star { position: absolute; top: -2px; right: -39px; color: #f0c985; font-size: 34px; line-height: 1; }
 .speech-grand-copy h2 { margin: 0; padding-right: .14em; background: linear-gradient(135deg, #3479dc, #164d9f); background-clip: text; -webkit-background-clip: text; color: transparent; font-size: 112px; font-weight: 780; line-height: 1.03; letter-spacing: -.085em; }
 .speech-grand-copy h3 { margin: 18px 0 0; color: #25446e; font-size: clamp(27px, 2.8vw, 39px); font-weight: 700; letter-spacing: -.9px; line-height: 1.4; }
+.showcase-speech .showcase-card h3,
+.speech-grand-copy h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
 .speech-grand-meta { margin: 7px 0 0; color: #5f7798; font-size: 18px; line-height: 1.6; }
 .speech-grand-film { position: relative; z-index: 2; min-width: 0; }
 .grand-film-trigger { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 18px; background: #0b1421; aspect-ratio: 16 / 9; box-shadow: 0 22px 45px rgb(67 101 153 / 14%); overflow: hidden; }
@@ -2896,6 +2898,15 @@ a:focus-visible {
     .speech-award-special .showcase-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 }
 
+@media (max-width: 1200px) {
+    .speech-award-encouragement { padding-inline: 0; }
+    .speech-award-encouragement .encouragement-character { display: none; }
+    .speech-award-best .showcase-grid { grid-template-columns: minmax(0, 1fr); }
+    .speech-award-excellence .showcase-grid,
+    .speech-award-encouragement .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .speech-award-special .showcase-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (max-width: 760px) {
     .speech-masthead { padding-block: 32px 24px; }
     .speech-masthead h1 { font-size: 31px; }
@@ -2925,17 +2936,15 @@ a:focus-visible {
     .speech-award-heading h2 { font-size: 34px; }
     .best-award-heading { align-items: flex-start; margin-bottom: 26px; }
     .best-heading-spark { margin: 12px 12px 0 0; font-size: 45px; text-shadow: 19px -13px 0 #fff; }
-    .speech-award-best .showcase-grid,
     .speech-award-excellence .showcase-grid,
     .speech-award-encouragement .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+    .speech-award-best .showcase-grid { gap: 20px; }
     .speech-award-special .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
     .speech-award-best .showcase-card h3 { font-size: 24px; }
     .speech-award-best .showcase-card-body { grid-template-columns: minmax(0, 1fr) 56px; min-height: 180px; padding: 22px 20px; }
     .award-medal { width: 56px; height: 67px; }
     .speech-award-excellence .showcase-card-body { grid-template-columns: minmax(0, 1fr) 56px; padding: 22px 20px; }
     .best-division { min-height: 68px; padding-inline: 20px; font-size: 16px; }
-    .speech-award-encouragement { --cheer-size: clamp(88px, 25vw, 108px); }
-    .speech-award-encouragement[data-award-section] > .showcase-grid { grid-template-columns: minmax(0, 1fr); }
     .work-modal { width: calc(100% - 28px); max-height: calc(100dvh - 28px); border-radius: 16px; }
     .work-modal-top { min-height: 56px; padding-left: 20px; }
     .work-modal-top > span { font-size: 14px; }
@@ -2962,36 +2971,61 @@ a:focus-visible {
     .grand-film-caption { right: 85px; left: 12px; bottom: 10px; font-size: 14px; }
     .grand-stage-trophy { right: 10px; bottom: 25px; width: 128px; height: 128px; }
     .celebration-instruction strong { font-size: 18px; }
-    .best-division { min-height: 62px; font-size: 17px; }
+    .best-division { min-height: 66px; padding: 16px 20px; gap: 8px; font-size: 17px; }
     .grand-film-caption > span { font-size: 18px; }
     .grand-film-play { width: 44px; height: 44px; }
     .grand-film-play > svg { width: 20px; height: 20px; }
-    .speech-award-best .showcase-grid { grid-template-columns: minmax(0, 1fr); }
+    .speech-award-best .showcase-grid,
+    .speech-award-excellence .showcase-grid,
+    .speech-award-special .showcase-grid { gap: 18px 12px; }
+    .speech-award-best .showcase-thumbnail { margin-inline: 8px; border-radius: 10px; }
+    .speech-award-special .showcase-play { right: 8px; bottom: 8px; width: 28px; height: 28px; }
+    .speech-award-special .showcase-play svg { width: 13px; height: 13px; }
+    .speech-award-best .showcase-card-body,
+    .speech-award-excellence .showcase-card-body { grid-template-columns: minmax(0, 1fr) 36px; column-gap: 6px; padding: 16px 12px; }
     .speech-award-best .showcase-card-body { min-height: 174px; }
+    .award-medal,
+    .speech-award-best .best-medal { width: 36px; height: 43px; }
+    .speech-award-best .best-medal { grid-row: 1; }
+    .speech-award-excellence .bronze-medal { grid-row: 2; }
+    .speech-award-best .showcase-card-body > p,
+    .speech-award-excellence .showcase-card-body > p { grid-column: 1 / -1; font-size: 14px; }
+    .speech-award-excellence .showcase-card h3 { font-size: 18px; }
+    .speech-award-best .showcase-card h3 { font-size: 24px; }
+    .speech-award-best .showcase-card-action,
+    .speech-award-excellence .showcase-card-action { font-size: 13px; }
+    .speech-award-best .showcase-card-action > span:last-child { white-space: normal; }
     .best-award-description { max-width: 240px; font-size: 15px; }
     .best-award-eyebrow { font-size: 13px; }
     .best-heading-spark { flex-shrink: 0; margin-right: 5px; font-size: 34px; text-shadow: 14px -12px 0 #fff; }
     .speech-award-encouragement .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
-    .speech-award-excellence .showcase-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     .speech-award-excellence .showcase-card,
     .speech-award-encouragement .showcase-card { border-radius: 0; }
     .speech-award-encouragement .showcase-card-body { padding: 13px 0; }
     .speech-award-encouragement .showcase-card h3 { margin-top: 10px; font-size: 19px; letter-spacing: -.4px; }
-    .speech-award-excellence .showcase-card h3 { font-size: 22px; }
     .speech-award-excellence .showcase-card-meta,
     .speech-award-encouragement .showcase-card-meta { flex-direction: column; gap: 4px; }
     .speech-award-excellence .showcase-card-meta > span:last-child,
     .speech-award-encouragement .showcase-card-meta > span:last-child { text-align: left; font-size: 14px; }
-    .speech-award-excellence .showcase-card-body > p,
     .speech-award-encouragement .showcase-card-body > p { font-size: 15px; }
     .speech-award-excellence .showcase-play,
     .speech-award-encouragement .showcase-play { right: 8px; bottom: 8px; width: 28px; height: 28px; }
     .speech-award-excellence .showcase-play svg,
     .speech-award-encouragement .showcase-play svg { width: 13px; height: 13px; }
-    .speech-award-special .showcase-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .speech-award-special .showcase-card h3 { font-size: 23px; }
+    .speech-award-special .showcase-thumbnail { margin: 8px 8px 0; border-radius: 10px; }
+    .speech-award-special .showcase-card-body { padding: 16px 12px; }
+    .speech-award-special .showcase-card h3 { font-size: 18px; }
+    .speech-award-special .showcase-card-body > p { font-size: 14px; }
     .work-modal-bottom { align-items: flex-start; flex-direction: column; gap: 16px; }
     .work-modal-next { align-self: flex-end; }
+}
+
+@media (max-width: 360px) {
+    .speech-award-best .showcase-card-body,
+    .speech-award-excellence .showcase-card-body { grid-template-columns: minmax(0, 1fr) 24px; padding-inline: 10px; }
+    .award-medal,
+    .speech-award-best .best-medal { width: 24px; height: 29px; }
+    .speech-award-excellence .showcase-card h3 { font-size: 17px; }
 }
 
 @media (max-width: 760px) {

@@ -1187,6 +1187,7 @@
 
         // 캐릭터의 손 위치를 썸네일 가장자리에 맞춤
         function positionEncouragementArt() {
+            if (matchMedia('(max-width: 1200px)').matches) return;
             if (!encouragement.getClientRects().length) return;
             const works = [...encouragement.querySelectorAll('[data-work]:not([hidden])')];
             if (!works.length) return;
