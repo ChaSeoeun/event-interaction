@@ -1,6 +1,13 @@
 (() => {
     'use strict';
 
+    const showcasePage = document.querySelector('[data-showcase]');
+    if (showcasePage) {
+        initShowcase(showcasePage);
+        initShowcaseSelects(showcasePage);
+        return;
+    }
+
     // 주소창이 접히거나 펼쳐져도 첫 화면 높이는 유지
     {
         const viewport = window.visualViewport;
@@ -884,4 +891,567 @@
     measure();
     showLinkedTab();
     configureSequence();
+    // 수상작 상세 페이지: 정적 목록의 연도·부문·검색 조건 적용
+    function initShowcase(page) {
+        const speech = page.dataset.showcase === 'speech';
+        initWorkPlayer(page);
+        if (speech) {
+            initSpeechAwards(page);
+            return;
+        }
+        const collection = page.querySelector('.showcase-collection');
+        const works = [...page.querySelectorAll('[data-work]')];
+        const categories = [...page.querySelectorAll('[data-showcase-category]')];
+        const year = page.querySelector('[data-showcase-year]');
+        const refine = page.querySelector('[data-showcase-refine]');
+        const form = page.querySelector('.showcase-search');
+        const search = form.querySelector('input');
+        const count = page.querySelector('[data-showcase-count]');
+        const caption = page.querySelector('[data-showcase-caption]');
+        const more = page.querySelector('[data-showcase-more]');
+        const empty = page.querySelector('.showcase-empty');
+        const state = { year: year.value, category: 'artist', query: '', limit: 9 };
+        const normalize = (text) => text.normalize('NFC').toLocaleLowerCase('ko');
+
+        function updateStoryOptions() {
+            const previous = refine.value;
+            const stories = [...new Set(works.filter((work) => work.dataset.year === state.year
+                && work.dataset.category === state.category).map((work) => work.dataset.story))].sort();
+            refine.replaceChildren(new Option('모든 동화', 'all'), ...stories.map((story) => new Option(story, story)));
+            if (stories.includes(previous)) refine.value = previous;
+        }
+
+        function render() {
+            const yearWorks = works.filter((work) => work.dataset.year === state.year);
+            categories.forEach((button) => {
+                const category = button.dataset.showcaseCategory;
+                button.setAttribute('aria-pressed', String(category === state.category));
+                button.querySelector('[data-category-count]').textContent = yearWorks.filter((work) =>
+                    category === 'all' || work.dataset.category === category).length;
+            });
+            const matches = yearWorks.filter((work) => (state.category === 'all' || work.dataset.category === state.category)
+                && (refine.value === 'all' || work.dataset.story === refine.value)
+                && normalize(work.dataset.search).includes(normalize(state.query)));
+            const visible = new Set(matches.slice(0, state.limit));
+            works.forEach((work) => { work.hidden = !visible.has(work); });
+            const activeCategory = categories.find((button) => button.dataset.showcaseCategory === state.category);
+            const label = state.query ? '검색 결과' : activeCategory.firstChild.textContent;
+            count.textContent = `${label} ${matches.length}${state.category === 'rookie' ? '명' : '편'}`;
+            caption.textContent = state.category === 'rookie' ? '새로운 가능성을 보여 준, 반가운 목소리들이에요.'
+                    : '자신만의 목소리로 이야기에 생명을 불어넣었어요.';
+            empty.hidden = matches.length > 0;
+            more.hidden = state.limit >= matches.length;
+            more.firstChild.textContent = state.category === 'rookie' ? '수상자 더 보기 ' : '수상작 더 보기 ';
+            more.querySelector('span').textContent = `${Math.min(state.limit, matches.length)} / ${matches.length}`;
+        }
+
+        year.addEventListener('change', () => {
+            state.year = year.value;
+            state.limit = 9;
+            refine.value = 'all';
+            updateStoryOptions();
+            render();
+        });
+        categories.forEach((button) => button.addEventListener('click', () => {
+            state.category = button.dataset.showcaseCategory;
+            state.limit = 9;
+            refine.value = 'all';
+            updateStoryOptions();
+            render();
+        }));
+        refine.addEventListener('change', () => { state.limit = 9; render(); });
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            state.query = search.value.trim();
+            state.limit = 9;
+            render();
+        });
+        search.addEventListener('input', () => {
+            if (!search.value && state.query) {
+                state.query = '';
+                state.limit = 9;
+                render();
+            }
+        });
+        page.querySelector('[data-showcase-reset]').addEventListener('click', () => {
+            Object.assign(state, { category: 'artist', query: '', limit: 9 });
+            search.value = '';
+            refine.value = 'all';
+            updateStoryOptions();
+            render();
+            search.focus({ preventScroll: true });
+        });
+        more.addEventListener('click', () => {
+            const previous = new Set(works.filter((work) => !work.hidden));
+            state.limit += 9;
+            render();
+            // 더보기 버튼이 사라져도 키보드 탐색 위치 유지
+            const firstNew = works.find((work) => !work.hidden && !previous.has(work));
+            const focusTarget = firstNew?.querySelector('.work-trigger') || firstNew;
+            if (focusTarget) {
+                if (focusTarget === firstNew) focusTarget.tabIndex = -1;
+                focusTarget.focus({ preventScroll: true });
+            }
+        });
+        collection.querySelectorAll('select').forEach((select) => select.addEventListener('change', () => {
+            if (collection.getBoundingClientRect().top < 0) collection.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }));
+        updateStoryOptions();
+        render();
+    }
+
+    // 기본 select의 값·change 이벤트를 유지하면서 펼침 메뉴만 공통 UI로 표시
+    function initShowcaseSelects(page) {
+        const controls = [];
+        const closeOthers = (except) => controls.forEach((control) => {
+            if (control !== except) control.close();
+        });
+
+        page.querySelectorAll('.showcase-year select, .showcase-refine select').forEach((select, index) => {
+            const wrapper = select.parentElement;
+            const label = select.getAttribute('aria-label') || '항목 선택';
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'showcase-select-trigger';
+            trigger.setAttribute('role', 'combobox');
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            trigger.setAttribute('aria-expanded', 'false');
+            if (wrapper.classList.contains('showcase-year')) {
+                const caption = document.createElement('span');
+                caption.className = 'showcase-select-caption';
+                caption.textContent = '수상 연도';
+                trigger.append(caption);
+            }
+            const value = document.createElement('span');
+            value.className = 'showcase-select-value';
+            const arrow = document.createElement('span');
+            arrow.className = 'showcase-select-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5"/></svg>';
+            trigger.append(value, arrow);
+
+            const menu = document.createElement('div');
+            menu.className = 'showcase-select-menu';
+            menu.id = `showcaseSelectMenu${index}`;
+            menu.setAttribute('role', 'listbox');
+            menu.setAttribute('aria-label', label);
+            menu.hidden = true;
+            trigger.setAttribute('aria-controls', menu.id);
+            let active = select.selectedIndex;
+            let prefix = '';
+            let prefixTimer;
+
+            function highlight(position) {
+                active = position;
+                [...menu.children].forEach((option, optionIndex) => option.classList.toggle('is-highlighted', optionIndex === active));
+                const option = menu.children[active];
+                if (option && !menu.hidden) {
+                    trigger.setAttribute('aria-activedescendant', option.id);
+                    if (option.offsetTop < menu.scrollTop) menu.scrollTop = option.offsetTop;
+                    else if (option.offsetTop + option.offsetHeight > menu.scrollTop + menu.clientHeight) {
+                        menu.scrollTop = option.offsetTop + option.offsetHeight - menu.clientHeight;
+                    }
+                }
+            }
+
+            function sync() {
+                value.textContent = select.selectedOptions[0]?.textContent || '선택해 주세요';
+                trigger.setAttribute('aria-label', `${label}: ${value.textContent}`);
+                trigger.disabled = select.disabled;
+                menu.replaceChildren(...[...select.options].map((option, optionIndex) => {
+                    const item = document.createElement('div');
+                    item.className = 'showcase-select-option';
+                    item.id = `${menu.id}Option${optionIndex}`;
+                    item.setAttribute('role', 'option');
+                    item.setAttribute('aria-selected', String(option.selected));
+                    if (option.disabled) item.setAttribute('aria-disabled', 'true');
+                    item.dataset.index = optionIndex;
+                    const text = document.createElement('span');
+                    text.textContent = option.textContent;
+                    const check = document.createElement('span');
+                    check.className = 'showcase-select-check';
+                    check.setAttribute('aria-hidden', 'true');
+                    check.textContent = option.selected ? '✓' : '';
+                    item.append(text, check);
+                    return item;
+                }));
+                active = select.selectedIndex;
+                if (!menu.hidden) highlight(active);
+            }
+
+            function close() {
+                menu.hidden = true;
+                wrapper.classList.remove('is-open', 'opens-upward');
+                trigger.setAttribute('aria-expanded', 'false');
+                trigger.removeAttribute('aria-activedescendant');
+                clearTimeout(prefixTimer);
+                prefix = '';
+            }
+
+            const control = { close };
+            controls.push(control);
+
+            function open() {
+                if (select.disabled) return;
+                closeOthers(control);
+                sync();
+                const rect = trigger.getBoundingClientRect();
+                const below = innerHeight - rect.bottom;
+                const upward = below < 220 && rect.top > below;
+                wrapper.classList.toggle('opens-upward', upward);
+                menu.style.maxHeight = `${Math.max(96, Math.min(300, (upward ? rect.top : below) - 18))}px`;
+                wrapper.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+                menu.hidden = false;
+                highlight(select.selectedIndex);
+            }
+
+            function choose(position) {
+                const option = select.options[position];
+                if (!option || option.disabled) return;
+                select.selectedIndex = position;
+                close();
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                sync();
+                trigger.focus({ preventScroll: true });
+            }
+
+            trigger.addEventListener('click', () => menu.hidden ? open() : close());
+            trigger.addEventListener('keydown', (event) => {
+                const enabled = [...select.options].map((option, optionIndex) => option.disabled ? -1 : optionIndex).filter((position) => position >= 0);
+                if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+                    event.preventDefault();
+                    if (menu.hidden) open();
+                    else if (event.key === 'ArrowDown') highlight(enabled[Math.min(enabled.length - 1, enabled.indexOf(active) + 1)]);
+                    else if (event.key === 'ArrowUp') highlight(enabled[Math.max(0, enabled.indexOf(active) - 1)]);
+                    if (event.key === 'Home') highlight(enabled[0]);
+                    if (event.key === 'End') highlight(enabled.at(-1));
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (menu.hidden) open();
+                    else choose(active);
+                } else if (event.key === 'Escape') {
+                    if (!menu.hidden) { event.preventDefault(); event.stopPropagation(); close(); }
+                } else if (event.key === 'Tab') close();
+                else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    event.preventDefault();
+                    if (menu.hidden) open();
+                    prefix += event.key.toLocaleLowerCase('ko');
+                    clearTimeout(prefixTimer);
+                    prefixTimer = setTimeout(() => { prefix = ''; }, 650);
+                    const match = enabled.find((position) => select.options[position].textContent.toLocaleLowerCase('ko').startsWith(prefix));
+                    if (match !== undefined) highlight(match);
+                }
+            });
+            menu.addEventListener('pointerdown', (event) => event.preventDefault());
+            menu.addEventListener('click', (event) => {
+                const option = event.target.closest('[role="option"]');
+                if (option) choose(Number(option.dataset.index));
+            });
+            menu.addEventListener('pointermove', (event) => {
+                const option = event.target.closest('[role="option"]');
+                if (option && option.getAttribute('aria-disabled') !== 'true') highlight(Number(option.dataset.index));
+            });
+            select.addEventListener('change', sync);
+            new MutationObserver(sync).observe(select, { childList: true, subtree: true, characterData: true, attributes: true });
+            document.addEventListener('pointerdown', (event) => {
+                if (!wrapper.contains(event.target)) close();
+            });
+            document.addEventListener('scroll', (event) => {
+                if (!menu.hidden && !menu.contains(event.target)) close();
+            }, true);
+            select.hidden = true;
+            select.tabIndex = -1;
+            wrapper.classList.add('is-custom-select');
+            wrapper.append(trigger, menu);
+            sync();
+        });
+        window.addEventListener('resize', () => closeOthers());
+    }
+
+    // 스피치 수상작은 상격별로 나누고 대상은 별도 무대에 표시
+    function initSpeechAwards(page) {
+        const year = page.querySelector('[data-speech-year]');
+        const category = page.querySelector('[data-speech-category]');
+        const form = page.querySelector('.showcase-search');
+        const input = form.querySelector('input');
+        const groups = [...page.querySelectorAll('[data-award-section]')];
+        const records = [...page.querySelectorAll('[data-grand-record]')];
+        const stage = page.querySelector('.speech-grand-stage');
+        const state = { year: year.value, category: 'all', query: '' };
+        const celebration = initGrandCelebration(stage);
+        const encouragement = groups.find((group) => group.dataset.award === '장려상');
+        const matches = (work) => work.dataset.year === state.year
+            && (state.category === 'all' || work.dataset.category === state.category)
+            && work.dataset.search.normalize('NFC').toLocaleLowerCase('ko').includes(state.query.normalize('NFC').toLocaleLowerCase('ko'));
+
+        // 캐릭터의 손 위치를 썸네일 가장자리에 맞춤
+        function positionEncouragementArt() {
+            if (!encouragement.getClientRects().length) return;
+            const works = [...encouragement.querySelectorAll('[data-work]:not([hidden])')];
+            if (!works.length) return;
+            const section = encouragement.getBoundingClientRect();
+            const first = works[0].getBoundingClientRect();
+            const firstRow = works.filter((work) => Math.abs(work.getBoundingClientRect().top - first.top) < 2);
+            const nextRow = works.find((work) => work.getBoundingClientRect().top > first.top + 2);
+            const place = (selector, work, edge) => {
+                const character = encouragement.querySelector(selector);
+                if (!character) return;
+                const photo = work.querySelector('.showcase-thumbnail').getBoundingClientRect();
+                const art = character.getBoundingClientRect();
+                const grip = edge === 'right' ? .23 : .95;
+                const gripY = edge === 'right' ? .755 : .655;
+                const top = Math.round(photo.top - section.top + photo.height * .65 - art.height * gripY);
+                character.style.left = `${Math.round(photo[edge] - section.left - art.width * grip)}px`;
+                character.style.top = `${top}px`;
+                character.style.setProperty('--photo-clip-top', `${Math.max(0, photo.top - section.top - top)}px`);
+                character.style.setProperty('--photo-clip-bottom', `${Math.max(0, top + art.height - photo.bottom + section.top)}px`);
+            };
+            place('.encouragement-mouse', firstRow.at(-1), 'right');
+            place('.encouragement-hippo', nextRow || works[0], 'left');
+        }
+        new ResizeObserver(positionEncouragementArt).observe(encouragement.querySelector('.showcase-grid'));
+        encouragement.querySelectorAll('img').forEach((image) => image.addEventListener('load', positionEncouragementArt));
+
+        function updateGrand() {
+            const record = records.find((work) => work.dataset.year === state.year);
+            const source = record.querySelector('[data-video]');
+            const trigger = stage.querySelector('[data-grand-open]');
+            const name = record.querySelector('h3').textContent;
+            const meta = record.querySelector('.showcase-card-body > p').textContent;
+            stage.querySelector('[data-grand-name]').textContent = name;
+            stage.querySelector('[data-grand-meta]').textContent = meta;
+            stage.querySelector('[data-grand-edition]').textContent = `${state.year} · 제${Number(state.year) - 2013}회`;
+            trigger.dataset.video = source.dataset.video;
+            trigger.dataset.videoTitle = name;
+            trigger.dataset.videoMeta = meta;
+            trigger.setAttribute('aria-label', `${name} 대상 수상작 감상`);
+            trigger.querySelector('img').src = record.querySelector('img').getAttribute('src');
+            celebration.reset();
+        }
+
+        function render() {
+            let total = 0;
+            groups.forEach((group) => {
+                const works = [...group.querySelectorAll('[data-work]')];
+                const results = works.filter(matches);
+                const visible = new Set(results);
+                works.forEach((work) => { work.hidden = !visible.has(work); });
+                group.hidden = results.length === 0;
+                group.querySelector('[data-award-count]').textContent = `${results.length}명`;
+                total += results.length;
+            });
+            const grandMatch = records.some(matches);
+            page.querySelector('[data-speech-count]').textContent = state.query
+                ? `검색 결과 ${total + Number(grandMatch)}편` : `${state.year}년 수상작`;
+            page.querySelector('.showcase-empty').hidden = total > 0 || grandMatch;
+            page.querySelector('[data-speech-note]').hidden = !(state.query && grandMatch && total === 0);
+            positionEncouragementArt();
+        }
+
+        year.addEventListener('change', () => {
+            Object.assign(state, { year: year.value, category: 'all', query: '' });
+            category.value = 'all';
+            input.value = '';
+            updateGrand();
+            render();
+        });
+        category.addEventListener('change', () => { state.category = category.value; render(); });
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            state.query = input.value.trim();
+            render();
+        });
+        input.addEventListener('input', () => {
+            if (!input.value && state.query) { state.query = ''; render(); }
+        });
+        page.querySelector('[data-speech-reset]').addEventListener('click', () => {
+            Object.assign(state, { category: 'all', query: '' });
+            category.value = 'all';
+            input.value = '';
+            render();
+            input.focus({ preventScroll: true });
+        });
+        updateGrand();
+        render();
+    }
+
+    // 영상은 동일 페이지의 모달에서 재생. 닫을 때 재생·스크롤·포커스 복원
+    function initWorkPlayer(page) {
+        const modal = page.querySelector('.work-modal');
+        const video = modal.querySelector('video');
+        const error = modal.querySelector('.work-modal-error');
+        const next = modal.querySelector('[data-player-next]');
+        let opener;
+        let current;
+        const available = () => [...page.querySelectorAll('.work-trigger[data-video], [data-grand-open]')]
+            .filter((trigger) => trigger.getClientRects().length > 0);
+
+        function select(trigger) {
+            current = trigger;
+            const card = trigger.closest('.showcase-card');
+            modal.querySelector('#workModalTitle').textContent = card?.querySelector('h3').textContent || trigger.dataset.videoTitle;
+            modal.querySelector('[data-player-meta]').textContent = card?.querySelector('.showcase-card-body > p').textContent || trigger.dataset.videoMeta;
+            modal.querySelector('[data-player-award]').textContent = `${page.dataset.showcase === 'speech' ? '스피치 콘테스트' : '더빙 페스티벌'} · ${trigger.dataset.videoAward}`;
+            error.hidden = true;
+            video.poster = trigger.querySelector('img').src;
+            video.src = trigger.dataset.video;
+            video.load();
+            next.hidden = available().length < 2;
+            video.play().catch(() => {});
+        }
+
+        page.addEventListener('click', (event) => {
+            const trigger = event.target.closest('.work-trigger[data-video], [data-grand-open]');
+            if (!trigger) return;
+            opener = trigger;
+            modal.showModal();
+            document.documentElement.classList.add('work-modal-open');
+            select(trigger);
+        });
+        modal.querySelector('[data-player-close]').addEventListener('click', () => modal.close());
+        modal.addEventListener('click', (event) => {
+            if (event.target !== modal) return;
+            const rect = modal.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
+        });
+        modal.addEventListener('close', () => {
+            video.pause();
+            video.removeAttribute('src');
+            video.removeAttribute('poster');
+            video.load();
+            error.hidden = true;
+            document.documentElement.classList.remove('work-modal-open');
+            opener?.focus({ preventScroll: true });
+        });
+        video.addEventListener('error', () => {
+            if (modal.open && video.hasAttribute('src')) error.hidden = false;
+        });
+        modal.querySelector('[data-player-retry]').addEventListener('click', () => select(current));
+        next.addEventListener('click', () => {
+            const choices = available();
+            select(choices[(choices.indexOf(current) + 1) % choices.length]);
+        });
+    }
+
+    // 폭죽은 드래그·클릭·키보드로 작동하며, 동작 줄이기 설정이면 축하 문구만 표시
+    function initGrandCelebration(stage) {
+        const lightSurface = stage.closest('.speech-celebration-scene') || stage;
+        const trigger = stage.querySelector('[data-celebrate]');
+        const canvas = stage.querySelector('.grand-confetti');
+        const context = canvas.getContext('2d');
+        const message = stage.querySelector('[data-celebration-message]');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const pointer = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+        let frame = 0;
+        let lightFrame = 0;
+        let startY = 0;
+        let dragging = false;
+        let suppressClick = false;
+        let distance = 0;
+
+        function stop() {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            context?.clearRect(0, 0, canvas.width, canvas.height);
+            stage.classList.remove('is-celebrating');
+        }
+
+        function burst() {
+            stop();
+            message.textContent = `축하해요, ${stage.querySelector('[data-grand-name]').textContent}!`;
+            if (reduced.matches || !context) return;
+            stage.classList.add('is-celebrating');
+            const stageRect = stage.getBoundingClientRect();
+            const origin = trigger.getBoundingClientRect();
+            const ratio = Math.min(devicePixelRatio || 1, 2);
+            canvas.width = Math.round(stageRect.width * ratio);
+            canvas.height = Math.round(stageRect.height * ratio);
+            context.setTransform(ratio, 0, 0, ratio, 0, 0);
+            const x = origin.left - stageRect.left + origin.width * .59;
+            const y = origin.top - stageRect.top + origin.width * .43;
+            const colors = ['#4f8cdb', '#ffa9be', '#b7b3f1', '#f1cc80'];
+            const particles = Array.from({ length: 140 }, () => {
+                const angle = -Math.PI / 2 + (Math.random() - .5) * 2.6;
+                const speed = 200 + Math.random() * 460;
+                return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+                    spin: (Math.random() - .5) * 12, size: 3 + Math.random() * 5,
+                    color: colors[Math.floor(Math.random() * colors.length)] };
+            });
+            const started = performance.now();
+            function drawConfetti(now) {
+                const time = (now - started) / 1000;
+                context.clearRect(0, 0, stageRect.width, stageRect.height);
+                if (time > 2.5 || document.hidden) { stop(); return; }
+                context.globalAlpha = Math.min(1, (2.5 - time) / .6);
+                particles.forEach((particle) => {
+                    context.save();
+                    context.translate(x + particle.vx * time, y + particle.vy * time + 240 * time * time);
+                    context.rotate(particle.spin * time);
+                    context.fillStyle = particle.color;
+                    context.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * .55);
+                    context.restore();
+                });
+                frame = requestAnimationFrame(drawConfetti);
+            }
+            frame = requestAnimationFrame(drawConfetti);
+        }
+
+        trigger.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0) return;
+            startY = event.clientY;
+            dragging = true;
+            distance = 0;
+            suppressClick = false;
+            trigger.setPointerCapture(event.pointerId);
+            trigger.classList.add('is-pulling');
+        });
+        trigger.addEventListener('pointermove', (event) => {
+            if (!dragging) return;
+            distance = Math.max(0, Math.min(60, event.clientY - startY));
+            trigger.style.setProperty('--party-pull', `${distance}px`);
+            if (distance >= 44) {
+                suppressClick = true;
+                dragging = false;
+                trigger.classList.remove('is-pulling');
+                trigger.style.removeProperty('--party-pull');
+                burst();
+            }
+        });
+        const release = () => {
+            if (dragging && distance > 6) suppressClick = true;
+            dragging = false;
+            trigger.classList.remove('is-pulling');
+            trigger.style.removeProperty('--party-pull');
+        };
+        trigger.addEventListener('pointerup', release);
+        trigger.addEventListener('pointercancel', release);
+        trigger.addEventListener('lostpointercapture', release);
+        trigger.addEventListener('click', (event) => {
+            if (!suppressClick || event.detail === 0) burst();
+            suppressClick = false;
+        });
+        new IntersectionObserver(([entry]) => {
+            stage.classList.toggle('is-stage-visible', entry.isIntersecting);
+            if (!entry.isIntersecting) stop();
+        }, { threshold: .05 }).observe(stage);
+        stage.addEventListener('pointermove', (event) => {
+            if (!pointer.matches || event.pointerType === 'touch') return;
+            cancelAnimationFrame(lightFrame);
+            const rect = stage.getBoundingClientRect();
+            const position = Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100));
+            lightFrame = requestAnimationFrame(() => {
+                lightSurface.style.setProperty('--stage-light-x', `${position}%`);
+                lightFrame = 0;
+            });
+        });
+        stage.addEventListener('pointerleave', () => {
+            cancelAnimationFrame(lightFrame);
+            lightSurface.style.removeProperty('--stage-light-x');
+        });
+        reduced.addEventListener('change', stop);
+        window.addEventListener('resize', stop, { passive: true });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+        return { reset() { stop(); release(); message.textContent = ''; } };
+    }
 })();
