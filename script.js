@@ -5,6 +5,7 @@
     if (showcasePage) {
         initShowcase(showcasePage);
         initShowcaseSelects(showcasePage);
+        initDubbingVoice(showcasePage);
         return;
     }
 
@@ -998,6 +999,97 @@
         }));
         updateStoryOptions();
         render();
+    }
+
+    // 파형은 고정하고, 반투명 마이크에 선이 비치지 않도록 마스킹
+    function initDubbingVoice(page) {
+        const art = page.querySelector('.dubbing-voice-art');
+        if (!art) return;
+        const intro = page.querySelector('.dubbing-intro');
+        const svg = page.querySelector('.dubbing-soundline');
+        const path = svg.querySelector('.dubbing-soundline-path');
+        const maskBase = svg.querySelector('[data-wave-mask-base]');
+        const exclusions = svg.querySelector('[data-wave-exclusions]');
+        const micMask = svg.querySelector('[data-wave-mic-mask]');
+        const mic = art.querySelector('img');
+        const modal = page.querySelector('.work-modal');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let visible = false;
+        let width = 0;
+        let height = 0;
+
+        const draw = () => {
+            const amplitude = Math.min(112, height * .19);
+            const spread = Math.min(105, Math.max(52, width * .055));
+            const centers = [.035, .42, .94].map((fraction) => fraction * width);
+            const points = [];
+            for (let x = 0; x < width + 4; x += 4) {
+                let y = height * .46 + Math.sin(x / 95) * 2.5;
+                centers.forEach((center, index) => {
+                    const offset = x - center;
+                    const envelope = Math.exp(-Math.pow(offset / spread, 2));
+                    const voice = Math.sin(offset / 20) + Math.sin(offset / 10.5) * .28;
+                    const strength = [.28, 1, .65][index];
+                    y += voice * envelope * amplitude * strength;
+                });
+                points.push(`${x === 0 ? 'M' : 'L'}${x},${y.toFixed(1)}`);
+            }
+            path.setAttribute('d', points.join(' '));
+        };
+
+        const measure = () => {
+            width = document.documentElement.clientWidth;
+            height = intro.clientHeight;
+            svg.style.width = `${width}px`;
+            svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            maskBase.setAttribute('width', width);
+            maskBase.setAttribute('height', height);
+            const bounds = svg.getBoundingClientRect();
+            const boxes = [...intro.querySelectorAll('.dubbing-intro-copy > *, .dubbing-intro-controls')].map((element) => {
+                const range = document.createRange();
+                range.selectNodeContents(element);
+                const box = element.classList.contains('dubbing-intro-controls')
+                    ? element.getBoundingClientRect() : range.getBoundingClientRect();
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', box.left - bounds.left - 22);
+                rect.setAttribute('y', box.top - bounds.top - 16);
+                rect.setAttribute('width', box.width + 44);
+                rect.setAttribute('height', box.height + 32);
+                rect.setAttribute('rx', 18);
+                return rect;
+            });
+            exclusions.replaceChildren(...boxes);
+
+            const micStyle = getComputedStyle(mic);
+            const artBounds = art.getBoundingClientRect();
+            const centerX = artBounds.left - bounds.left + parseFloat(micStyle.left);
+            const centerY = artBounds.top - bounds.top + parseFloat(micStyle.top);
+            const micWidth = parseFloat(micStyle.width);
+            const micHeight = parseFloat(micStyle.height);
+            const matrix = new DOMMatrix(micStyle.transform);
+            const angle = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+            micMask.setAttribute('x', centerX - micWidth / 2);
+            micMask.setAttribute('y', centerY - micHeight / 2);
+            micMask.setAttribute('width', micWidth);
+            micMask.setAttribute('height', micHeight);
+            micMask.setAttribute('transform', `rotate(${angle} ${centerX} ${centerY})`);
+            draw();
+        };
+
+        const update = () => {
+            const active = visible && !document.hidden && !modal.open && !reduced.matches;
+            art.classList.toggle('is-wave-active', active);
+        };
+        new ResizeObserver(measure).observe(intro);
+        window.addEventListener('resize', measure);
+        document.fonts.ready.then(measure);
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            update();
+        }, { threshold: .1 }).observe(intro);
+        document.addEventListener('visibilitychange', update);
+        reduced.addEventListener('change', update);
+        new MutationObserver(update).observe(modal, { attributes: true, attributeFilter: ['open'] });
     }
 
     // 기본 select의 값·change 이벤트를 유지하면서 펼침 메뉴만 공통 UI로 표시

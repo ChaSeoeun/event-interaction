@@ -2536,25 +2536,50 @@ a:focus-visible {
 .showcase-page-links a[aria-current="page"] { color: #0759d1; background: #fff; box-shadow: 0 2px 5px rgb(19 42 79 / 7%); }
 
 .showcase-main { width: min(var(--showcase-width), calc(100% - var(--showcase-gutter) * 2)); margin-inline: auto; padding-bottom: 64px; }
-.showcase-hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; min-height: 424px; padding-block: 32px; }
-.showcase-hero-copy { position: relative; z-index: 2; padding-block: 16px; }
-.showcase-eyebrow { margin: 0 0 17px; color: #0759d1; font-size: 14px; font-weight: 750; letter-spacing: 2px; }
-.showcase-hero h1 { margin: 0; font-size: clamp(40px, 4.5vw, 66px); font-weight: 800; letter-spacing: -.07em; line-height: 1.16; word-break: keep-all; }
-.showcase-tagline { margin: 20px 0 0; font-size: clamp(20px, 2.2vw, 28px); font-weight: 650; letter-spacing: -.9px; line-height: 1.5; word-break: keep-all; }
-.showcase-introduction { margin: 13px 0 0; color: #717987; font-size: 16px; line-height: 1.8; letter-spacing: -.35px; word-break: keep-all; overflow-wrap: normal; }
-.showcase-explore { display: inline-flex; align-items: center; gap: 28px; min-height: 44px; margin-top: 20px; color: #0759d1; font-size: 15px; font-weight: 700; }
-.showcase-explore > span { font-size: 22px; transition: transform .2s; }
-.showcase-explore:hover > span { transform: translateY(3px); }
-.showcase-hero-art { position: relative; height: 358px; isolation: isolate; pointer-events: none; }
-.showcase-orbit { position: absolute; top: 50%; left: 53%; width: 308px; aspect-ratio: 1; border: 1px solid #dce7fa; border-radius: 50%; background: #f0f5fe; transform: translate(-50%, -50%); box-shadow: 0 0 0 22px #f8faff; }
-.showcase-hero-art > img { position: absolute; top: 50%; left: 53%; width: 350px; height: 350px; object-fit: contain; transform: translate(-50%, -50%) rotate(-13deg); filter: drop-shadow(0 20px 16px rgb(26 58 102 / 12%)); }
-.showcase-dubbing .showcase-hero-art > img { width: 340px; height: 340px; transform: translate(-50%, -50%) rotate(12deg); }
-.showcase-hero-art > img { z-index: 2; }
 
-.showcase-collection { padding-top: 32px; border-top: 1px solid #e8edf4; scroll-margin-top: 24px; }
-.showcase-collection-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
-.showcase-section-label { margin: 0 0 10px; color: #8992a2; font-size: 12px; font-weight: 700; letter-spacing: 1.8px; }
-.showcase-collection-heading h2 { margin: 0; font-size: clamp(25px, 2.5vw, 32px); font-weight: 750; letter-spacing: -1px; line-height: 1.4; word-break: keep-all; }
+/* 더빙 인트로 배경 */
+.showcase-dubbing { overflow-x: clip; }
+.dubbing-intro { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: center; gap: 48px; min-height: 600px; padding-block: 48px; }
+.dubbing-soundline { position: absolute; z-index: -2; top: 0; left: 50%; width: 100%; max-width: none; height: 100%; overflow: hidden; transform: translateX(-50%); pointer-events: none; }
+.dubbing-soundline-path { fill: none; stroke: #78a5e5; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .65; }
+.dubbing-intro-copy { min-width: 0; }
+.dubbing-eyebrow { margin: 0 0 16px; color: #0759d1; font-size: 14px; font-weight: 750; letter-spacing: 2px; }
+.dubbing-intro h1 { margin: 0; font-size: clamp(40px, 3.5vw, 60px); font-weight: 800; line-height: 1.2; letter-spacing: -2.5px; word-break: keep-all; }
+.dubbing-tagline { margin: 24px 0 0; font-size: 26px; font-weight: 700; line-height: 1.5; letter-spacing: -.8px; word-break: keep-all; }
+.dubbing-description { margin: 16px 0 0; color: #79889a; font-size: 16px; line-height: 1.8; word-break: keep-all; }
+.dubbing-intro-controls { align-self: center; }
+.dubbing-voice-art { --mic-size: 480px; --mic-center: 60%; position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.dubbing-voice-art > img { position: absolute; top: 50%; left: var(--mic-center); display: block; width: var(--mic-size); max-width: none; height: var(--mic-size); object-fit: contain; opacity: .22; transform: translate(-50%, -50%) rotate(8deg); }
+.dubbing-voice-wave { position: absolute; top: 50%; left: var(--mic-center); width: var(--mic-size); height: var(--mic-size); transform: translate(-50%, -50%); }
+.dubbing-voice-ring { position: absolute; inset: 7%; border-radius: 50%; background: rgb(7 89 209 / 7%); opacity: .4; transform: scale(.88); animation: dubbing-voice-ripple 3.6s ease-in-out infinite paused; }
+.dubbing-voice-ring:nth-child(2) { inset: 18%; animation-delay: -1.2s; }
+.dubbing-voice-ring:nth-child(3) { inset: 29%; animation-delay: -2.4s; }
+.is-wave-active .dubbing-voice-ring { animation-play-state: running; }
+@keyframes dubbing-voice-ripple {
+    0%, 100% { opacity: .35; transform: scale(.88); }
+    50% { opacity: .75; transform: scale(1.1); }
+}
+@media (max-width: 1200px) {
+    .dubbing-intro { grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; min-height: 560px; }
+    .dubbing-intro-controls { width: 300px; }
+    .dubbing-intro-controls .showcase-page-links a { padding-inline: 10px; font-size: 15px; }
+    .dubbing-tagline { font-size: 23px; }
+    .dubbing-voice-art { --mic-size: 440px; --mic-center: 56%; }
+}
+@media (max-width: 760px) {
+    .dubbing-intro { grid-template-columns: minmax(0, 1fr); gap: 28px; min-height: 500px; padding-block: 32px 24px; }
+    .dubbing-eyebrow { margin-bottom: 12px; font-size: 12px; }
+    .dubbing-intro h1 { font-size: 38px; letter-spacing: -1.8px; }
+    .dubbing-tagline { margin-top: 22px; font-size: 20px; letter-spacing: -.5px; }
+    .dubbing-description { margin-top: 10px; font-size: 15px; line-height: 1.7; }
+    .dubbing-voice-art { --mic-size: 360px; --mic-center: 76%; }
+    .dubbing-voice-art > img { opacity: .14; }
+    .dubbing-soundline-path { stroke-width: 1.4; opacity: .45; }
+    .dubbing-intro .dubbing-intro-controls { width: 100%; }
+}
+
+.showcase-collection { scroll-margin-top: 24px; }
+
 .showcase-year { display: flex; align-items: center; gap: 12px; width: 300px; max-width: 100%; padding: 12px 20px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 5px 22px rgb(35 58 92 / 7%); }
 .showcase-year > span:first-child { color: #7b8594; font-size: 14px; }
 .showcase-year select { appearance: none; min-height: 28px; border: 0; background: transparent; color: #222b3b; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
@@ -2648,9 +2673,7 @@ a:focus-visible {
 }
 
 @media (max-width: 1100px) {
-    .showcase-hero-art > img { width: 300px; height: 300px; }
-    .showcase-dubbing .showcase-hero-art > img { width: 290px; height: 290px; }
-    .showcase-orbit { width: 260px; }
+
     .showcase-tools { align-items: flex-start; flex-direction: column; gap: 18px; }
     .showcase-search-tools { width: 100%; }
     .showcase-search { width: min(360px, 100%); }
@@ -2665,19 +2688,7 @@ a:focus-visible {
 @media (max-width: 760px) {
     .showcase-heading-controls { flex-basis: 310px; width: 310px; }
     .showcase-page-links a { flex: 1; padding-inline: 10px; font-size: 15px; }
-    .showcase-hero { grid-template-columns: 1fr 160px; min-height: 320px; padding-block: 24px; }
-    .showcase-hero h1 { font-size: clamp(30px, 4.9vw, 40px); }
-    .showcase-eyebrow { font-size: 12px; letter-spacing: 1px; }
-    .showcase-tagline { margin-top: 14px; font-size: 18px; }
-    .showcase-introduction { font-size: 16px; }
-    .showcase-hero-art { height: 240px; }
-    .showcase-hero-art > img,
-    .showcase-dubbing .showcase-hero-art > img { left: 50%; width: 225px; height: 225px; }
-    .showcase-orbit { left: 50%; width: 170px; box-shadow: 0 0 0 12px #f8faff; }
-    .showcase-explore { margin-top: 10px; font-size: 15px; gap: 15px; }
-    .showcase-collection { padding-top: 26px; }
-    .showcase-collection-heading { align-items: flex-end; }
-    .showcase-collection-heading h2 { font-size: 23px; }
+
     .showcase-year { width: 280px; }
     .showcase-categories { flex-wrap: wrap; gap: 0 18px; }
     .showcase-categories button { min-height: 44px; padding-bottom: 10px; font-size: 15px; gap: 5px; }
@@ -2691,21 +2702,7 @@ a:focus-visible {
 }
 
 @media (max-width: 540px) {
-    .showcase-hero { grid-template-columns: 1fr; position: relative; min-height: 330px; padding-block: 28px 20px; }
-    .showcase-hero-copy { padding-block: 0; }
-    .showcase-hero h1 { font-size: clamp(30px, 8vw, 42px); }
-    .showcase-eyebrow { margin-bottom: 12px; }
-    .showcase-tagline { max-width: 210px; font-size: 19px; }
-    .showcase-introduction { max-width: 210px; font-size: 15px; }
-    .showcase-hero-art { position: absolute; right: 8px; bottom: 12px; width: 130px; height: 190px; }
-    .showcase-hero-art > img,
-    .showcase-dubbing .showcase-hero-art > img { width: 170px; height: 170px; }
-    .showcase-orbit { width: 128px; box-shadow: none; }
-    .showcase-hero-copy { pointer-events: none; }
-    .showcase-explore { pointer-events: auto; }
-    .showcase-collection-heading { align-items: stretch; flex-direction: column; gap: 18px; margin-bottom: 22px; }
-    .showcase-section-label { font-size: 11px; letter-spacing: 1px; }
-    .showcase-collection-heading h2 { font-size: 20px; letter-spacing: -.8px; }
+
     .showcase-year { width: 100%; }
     .showcase-heading-controls { flex: 0 0 auto; width: 100%; gap: 12px; }
     .showcase-search-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -2721,14 +2718,7 @@ a:focus-visible {
 }
 
 @media (max-width: 360px) {
-    .showcase-hero { min-height: 365px; }
-    .showcase-tagline { max-width: 180px; font-size: 18px; }
-    .showcase-introduction { max-width: 180px; }
-    .showcase-hero-art { bottom: 0; right: 0; width: 112px; height: 170px; }
-    .showcase-hero-art > img,
-    .showcase-dubbing .showcase-hero-art > img { width: 150px; height: 150px; }
-    .showcase-orbit { width: 110px; }
-    .showcase-collection-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+
     .showcase-search input { padding-left: 10px; }
     .showcase-search input::placeholder { font-size: 15px; }
 }
