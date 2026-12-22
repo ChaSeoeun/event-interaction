@@ -181,16 +181,24 @@
                                                     <stop stop-color="#ffd4db" />
                                                     <stop offset="1" stop-color="#ff9fb3" />
                                                 </linearGradient>
+                                                <clipPath
+                                                    id="popperConeClip"
+                                                    clipPathUnits="userSpaceOnUse"
+                                                >
+                                                    <path d="M28 101 53 38 86 69Z" />
+                                                </clipPath>
                                             </defs>
                                             <path
                                                 d="M28 101 53 38 86 69Z"
                                                 fill="url(#popperCone)"
                                             />
-                                            <path d="m34 83 12-31 14 9-12 26Z" fill="#f8de98" />
-                                            <path
-                                                d="m44 95 13-28 14 10-19 21Z"
-                                                fill="url(#popperRibbon)"
-                                            />
+                                            <g clip-path="url(#popperConeClip)">
+                                                <path d="m34 83 12-31 14 9-12 26Z" fill="#f8de98" />
+                                                <path
+                                                    d="m44 95 13-28 14 10-19 21Z"
+                                                    fill="url(#popperRibbon)"
+                                                />
+                                            </g>
                                             <ellipse
                                                 cx="70"
                                                 cy="54"
