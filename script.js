@@ -1,8 +1,6 @@
 (() => {
     'use strict';
 
-    initSiteFooter();
-
     const showcasePage = document.querySelector('[data-showcase]');
     if (showcasePage) {
         initShowcase(showcasePage);
@@ -18,17 +16,19 @@
         let viewportWidth = 0;
         let viewportTimer;
         const saveViewportHeight = () => {
-            if (viewport && Math.abs(viewport.scale - 1) > .02) return;
+            if (viewport && Math.abs(viewport.scale - 1) > 0.02) return;
             viewportWidth = innerWidth;
             const height = Math.round(viewport?.height || innerHeight);
             const root = document.documentElement;
             if (supportsSmallViewport) {
                 const probe = document.createElement('div');
-                probe.style.cssText = 'position:fixed;height:100svh;visibility:hidden;pointer-events:none';
+                probe.style.cssText =
+                    'position:fixed;height:100svh;visibility:hidden;pointer-events:none';
                 document.body.append(probe);
                 const smallHeight = probe.getBoundingClientRect().height;
                 probe.remove();
-                if (height < smallHeight - 1) root.style.setProperty('--visible-hero-height', height + 'px');
+                if (height < smallHeight - 1)
+                    root.style.setProperty('--visible-hero-height', height + 'px');
                 else root.style.removeProperty('--visible-hero-height');
             } else {
                 root.style.setProperty('--mobile-hero-height', height + 'px');
@@ -46,7 +46,8 @@
         window.addEventListener('orientationchange', scheduleViewportHeight, { passive: true });
         viewport?.addEventListener('resize', resizeViewport, { passive: true });
         window.addEventListener('pageshow', (event) => {
-            if (event.persisted && (scrollY < 2 || innerWidth !== viewportWidth)) scheduleViewportHeight();
+            if (event.persisted && (scrollY < 2 || innerWidth !== viewportWidth))
+                scheduleViewportHeight();
         });
     }
 
@@ -83,7 +84,8 @@
         const title = row.querySelector('th').textContent.trim();
         const calendarCells = [...row.querySelectorAll('td')];
         const monthLabels = calendarCells.flatMap((cell) =>
-            Array(cell.colSpan).fill(cell.querySelector('.calendar-bar')?.textContent.trim() || ''));
+            Array(cell.colSpan).fill(cell.querySelector('.calendar-bar')?.textContent.trim() || ''),
+        );
         eventSchedules.push({ key: row.dataset.scheduleEvent, title, monthLabels });
         const months = monthLabels.map(Boolean);
         const periods = [];
@@ -120,8 +122,13 @@
             item.append(status);
             return item;
         });
-        const isQuarterly = calendarCells.length === 4 && calendarCells.every((cell) =>
-            cell.colSpan === 3 && cell.querySelector('.calendar-bar')?.textContent.includes('분기'));
+        const isQuarterly =
+            calendarCells.length === 4 &&
+            calendarCells.every(
+                (cell) =>
+                    cell.colSpan === 3 &&
+                    cell.querySelector('.calendar-bar')?.textContent.includes('분기'),
+            );
         if (isQuarterly) {
             monthList.className = 'mobile-calendar-quarters';
             monthList.setAttribute('aria-label', `${title} 분기별 진행 일정`);
@@ -187,15 +194,22 @@
             periods.push({ startMonth, endMonth: month + 1, label });
         }
         // 겨울 리딩 레이스: 12월~다음 해 1월 연결
-        if (periods.length > 1 && periods[0].startMonth === 1
-            && periods.at(-1).endMonth === 12 && periods[0].label === periods.at(-1).label) {
+        if (
+            periods.length > 1 &&
+            periods[0].startMonth === 1 &&
+            periods.at(-1).endMonth === 12 &&
+            periods[0].label === periods.at(-1).label
+        ) {
             periods.at(-1).endMonth = periods.shift().endMonth;
         }
         return periods.map((period) => ({
             ...period,
             key,
-            title: period.label.includes('분기') ? `${title} ${period.label}`
-                : ['겨울', '여름'].includes(period.label) ? `${period.label} ${title}` : title,
+            title: period.label.includes('분기')
+                ? `${title} ${period.label}`
+                : ['겨울', '여름'].includes(period.label)
+                  ? `${period.label} ${title}`
+                  : title,
         }));
     });
     const ongoingGrid = document.querySelector('.participation-grid');
@@ -207,7 +221,9 @@
     const archiveTemplate = document.querySelector('#archiveItemTemplate');
     // 날짜 판정은 한국 시간 기준
     const scheduleDate = new Intl.DateTimeFormat('en', {
-        timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric',
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: 'numeric',
     });
     let displayedMonth = '';
 
@@ -216,7 +232,9 @@
         const appendMonth = (year, month, showYear) => {
             const time = document.createElement('time');
             time.dateTime = `${year}-${String(month).padStart(2, '0')}`;
-            time.textContent = showYear ? `${year}.${String(month).padStart(2, '0')}` : `${month}월`;
+            time.textContent = showYear
+                ? `${year}.${String(month).padStart(2, '0')}`
+                : `${month}월`;
             container.append(time);
         };
         appendMonth(startYear, startMonth, true);
@@ -239,7 +257,9 @@
         }
         const items = [...archiveList.children];
         const settle = () => {
-            items.forEach((item, index) => { item.hidden = index >= 2 && !expanded; });
+            items.forEach((item, index) => {
+                item.hidden = index >= 2 && !expanded;
+            });
         };
         items.forEach((item, index) => {
             const concealed = index >= 2 && !expanded;
@@ -250,16 +270,25 @@
         settle();
         archiveMore.setAttribute('aria-expanded', String(expanded));
         archiveMore.hidden = items.length <= 2;
-        archiveMore.textContent = expanded ? '간략히 보기' : `지난 이벤트 더 보기 · ${items.length - 2}개`;
+        archiveMore.textContent = expanded
+            ? '간략히 보기'
+            : `지난 이벤트 더 보기 · ${items.length - 2}개`;
         const endHeight = archiveList.getBoundingClientRect().height;
-        if (!animate || !archiveList.animate || startHeight === endHeight
-            || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (
+            !animate ||
+            !archiveList.animate ||
+            startHeight === endHeight ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return;
 
-        items.forEach((item) => { item.hidden = false; });
-        archiveAnimation = archiveList.animate([
-            { height: `${startHeight}px` },
-            { height: `${endHeight}px` },
-        ], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' });
+        items.forEach((item) => {
+            item.hidden = false;
+        });
+        archiveAnimation = archiveList.animate(
+            [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+            { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' },
+        );
         archiveAnimation.onfinish = () => {
             settle();
             archiveAnimation.cancel();
@@ -270,12 +299,15 @@
         setArchiveExpanded(archiveMore.getAttribute('aria-expanded') !== 'true', true);
     });
     window.addEventListener('resize', () => {
-        if (archiveAnimation) setArchiveExpanded(archiveMore.getAttribute('aria-expanded') === 'true');
+        if (archiveAnimation)
+            setArchiveExpanded(archiveMore.getAttribute('aria-expanded') === 'true');
     });
 
     // 올해 일정만 노출하고, 현재 월에 맞춰 진행 중·종료 분류
     function refreshScheduledEvents() {
-        const parts = Object.fromEntries(scheduleDate.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+        const parts = Object.fromEntries(
+            scheduleDate.formatToParts(new Date()).map(({ type, value }) => [type, value]),
+        );
         const year = Number(parts.year);
         const month = Number(parts.month);
         const monthKey = `${year}-${String(month).padStart(2, '0')}`;
@@ -284,15 +316,19 @@
         const currentMonth = year * 12 + month - 1;
         const yearStart = year * 12;
         const yearEnd = yearStart + 11;
-        const occurrences = scheduledPeriods.flatMap((period) =>
-            [year - 1, year].map((startYear) => {
-                const endYear = startYear + Number(period.endMonth < period.startMonth);
-                return {
-                    ...period, startYear, endYear,
-                    start: startYear * 12 + period.startMonth - 1,
-                    end: endYear * 12 + period.endMonth - 1,
-                };
-            }))
+        const occurrences = scheduledPeriods
+            .flatMap((period) =>
+                [year - 1, year].map((startYear) => {
+                    const endYear = startYear + Number(period.endMonth < period.startMonth);
+                    return {
+                        ...period,
+                        startYear,
+                        endYear,
+                        start: startYear * 12 + period.startMonth - 1,
+                        end: endYear * 12 + period.endMonth - 1,
+                    };
+                }),
+            )
             .filter(({ start, end }) => start <= yearEnd && end >= yearStart)
             .map((occurrence) => ({
                 ...occurrence,
@@ -302,29 +338,36 @@
                 startMonth: Math.max(1, occurrence.start - yearStart + 1),
                 endMonth: Math.min(12, occurrence.end - yearStart + 1),
             }));
-        const ongoing = occurrences.filter(({ start, end }) => start <= currentMonth && currentMonth <= end);
-        const past = occurrences.filter(({ end }) => end < currentMonth)
+        const ongoing = occurrences.filter(
+            ({ start, end }) => start <= currentMonth && currentMonth <= end,
+        );
+        const past = occurrences
+            .filter(({ end }) => end < currentMonth)
             .sort((a, b) => b.end - a.end || b.start - a.start);
 
         ongoingMonth.dateTime = monthKey;
         ongoingMonth.textContent = `${year}년 ${month}월`;
         document.querySelector('.archive-heading > span').textContent = `${year}년 일정`;
-        ongoingGrid.replaceChildren(...ongoing.map((occurrence) => {
-            const card = cardTemplate.content.firstElementChild.cloneNode(true);
-            card.dataset.participationEvent = occurrence.key;
-            card.href = eventLinks[occurrence.key];
-            card.querySelector('h3').textContent = occurrence.title;
-            appendPeriod(card.querySelector('dd'), occurrence);
-            return card;
-        }));
+        ongoingGrid.replaceChildren(
+            ...ongoing.map((occurrence) => {
+                const card = cardTemplate.content.firstElementChild.cloneNode(true);
+                card.dataset.participationEvent = occurrence.key;
+                card.href = eventLinks[occurrence.key];
+                card.querySelector('h3').textContent = occurrence.title;
+                appendPeriod(card.querySelector('dd'), occurrence);
+                return card;
+            }),
+        );
         ongoingEmpty.hidden = ongoing.length > 0;
-        archiveList.replaceChildren(...past.map((occurrence) => {
-            const item = archiveTemplate.content.firstElementChild.cloneNode(true);
-            item.querySelector('a').href = eventLinks[occurrence.key];
-            item.querySelector('.archive-title').textContent = occurrence.title;
-            appendPeriod(item.querySelector('.archive-period'), occurrence);
-            return item;
-        }));
+        archiveList.replaceChildren(
+            ...past.map((occurrence) => {
+                const item = archiveTemplate.content.firstElementChild.cloneNode(true);
+                item.querySelector('a').href = eventLinks[occurrence.key];
+                item.querySelector('.archive-title').textContent = occurrence.title;
+                appendPeriod(item.querySelector('.archive-period'), occurrence);
+                return item;
+            }),
+        );
         document.querySelector('.event-archive').hidden = past.length === 0;
         setArchiveExpanded(false);
     }
@@ -351,9 +394,21 @@
     const tabDescription = document.querySelector('.events-header > p:last-child');
     const tabCopy = {
         about: [tabEyebrow.textContent, eventsTitle.textContent, tabDescription.textContent],
-        ongoing: ['리틀팍스와 함께하는 도전', '진행 중인 이벤트', '관심 있는 이벤트를 살펴보고 나만의 도전을 이어가세요.'],
-        winners: ['도전이 빛나는 순간', '우리의 도전이, 멋진 작품으로.', '리틀팍스 친구들의 목소리로 완성한 수상작을 만나보세요.'],
-        results: ['기다리던 소식', '도전의 결과를 확인하세요.', '이벤트별 수상자와 반가운 소식을 만나보세요.'],
+        ongoing: [
+            '리틀팍스와 함께하는 도전',
+            '진행 중인 이벤트',
+            '관심 있는 이벤트를 살펴보고 나만의 도전을 이어가세요.',
+        ],
+        winners: [
+            '도전이 빛나는 순간',
+            '우리의 도전이, 멋진 작품으로.',
+            '리틀팍스 친구들의 목소리로 완성한 수상작을 만나보세요.',
+        ],
+        results: [
+            '기다리던 소식',
+            '도전의 결과를 확인하세요.',
+            '이벤트별 수상자와 반가운 소식을 만나보세요.',
+        ],
     };
     function activateEventTab(selected, focus = false) {
         if (selected.dataset.eventTab === 'ongoing') refreshScheduledEvents();
@@ -379,7 +434,8 @@
         tab.addEventListener('keydown', (event) => {
             let next;
             if (event.key === 'ArrowRight') next = (index + 1) % eventTabs.length;
-            else if (event.key === 'ArrowLeft') next = (index - 1 + eventTabs.length) % eventTabs.length;
+            else if (event.key === 'ArrowLeft')
+                next = (index - 1 + eventTabs.length) % eventTabs.length;
             else if (event.key === 'Home') next = 0;
             else if (event.key === 'End') next = eventTabs.length - 1;
             else return;
@@ -388,7 +444,10 @@
         });
     });
     new ResizeObserver(() => {
-        document.documentElement.style.setProperty('--event-nav-height', eventNavigation.offsetHeight + 'px');
+        document.documentElement.style.setProperty(
+            '--event-nav-height',
+            eventNavigation.offsetHeight + 'px',
+        );
     }).observe(eventNavigation);
     // 첫 화면 연출 중 하단 유지, 이후 배너와 함께 올라가 상단 고정
     function updateNavigation() {
@@ -400,7 +459,9 @@
     }
 
     // 수상작 오브젝트는 마우스 위치에 따라 약하게 이동
-    const winnerPointer = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const winnerPointer = matchMedia(
+        '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+    );
     document.querySelectorAll('.winner-link').forEach((card) => {
         let frame = 0;
         let x = 0;
@@ -414,8 +475,8 @@
         card.addEventListener('pointermove', (event) => {
             if (!winnerPointer.matches || event.pointerType === 'touch') return;
             const rect = card.getBoundingClientRect();
-            x = ((event.clientX - rect.left) / rect.width - .5) * 20;
-            y = ((event.clientY - rect.top) / rect.height - .5) * 16;
+            x = ((event.clientX - rect.left) / rect.width - 0.5) * 20;
+            y = ((event.clientY - rect.top) / rect.height - 0.5) * 16;
             if (frame) return;
             frame = requestAnimationFrame(() => {
                 frame = 0;
@@ -444,40 +505,60 @@
         const rowTemplate = panel.querySelector('#resultRowTemplate');
         const status = panel.querySelector('.results-state');
         const resultCategories = [...filters.querySelectorAll('button')].map((button) => ({
-            id: button.value, label: button.textContent,
+            id: button.value,
+            label: button.textContent,
         }));
         // 게시글 제목·날짜·본문은 HTML 템플릿에서 관리
-        const posts = [...panel.querySelectorAll('template[data-result-post]')].map((template) => ({
-            id: template.dataset.resultPost,
-            category: template.dataset.category,
-            publishedAt: template.dataset.date,
-            pinned: template.hasAttribute('data-pinned'),
-            title: template.content.querySelector('h3').textContent,
-            content: template.content.querySelector('.result-content'),
-        })).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.publishedAt.localeCompare(a.publishedAt));
+        const posts = [...panel.querySelectorAll('template[data-result-post]')]
+            .map((template) => ({
+                id: template.dataset.resultPost,
+                category: template.dataset.category,
+                publishedAt: template.dataset.date,
+                pinned: template.hasAttribute('data-pinned'),
+                title: template.content.querySelector('h3').textContent,
+                content: template.content.querySelector('.result-content'),
+            }))
+            .sort(
+                (a, b) =>
+                    Number(b.pinned) - Number(a.pinned) ||
+                    b.publishedAt.localeCompare(a.publishedAt),
+            );
         const pageSize = 5;
         const state = { posts, category: 'all', query: '', page: 1, openId: null, scroll: 0 };
         let routeVersion = 0;
 
-        const categoryName = (id) => resultCategories.find((category) => category.id === id)?.label || '이벤트 소식';
+        const categoryName = (id) =>
+            resultCategories.find((category) => category.id === id)?.label || '이벤트 소식';
         const postUrl = (id) => `#results/post/${encodeURIComponent(id)}`;
         const dateLabel = (date) => date.replaceAll('-', '.');
-        const filteredPosts = () => state.posts.filter((post) =>
-            (state.category === 'all' || post.category === state.category)
-            && post.title.normalize('NFC').toLocaleLowerCase('ko').includes(state.query.normalize('NFC').toLocaleLowerCase('ko')));
+        const filteredPosts = () =>
+            state.posts.filter(
+                (post) =>
+                    (state.category === 'all' || post.category === state.category) &&
+                    post.title
+                        .normalize('NFC')
+                        .toLocaleLowerCase('ko')
+                        .includes(state.query.normalize('NFC').toLocaleLowerCase('ko')),
+            );
 
         function pageButton(label, page, { disabled = false, current = false } = {}) {
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = label;
             button.disabled = disabled;
-            button.setAttribute('aria-label', typeof label === 'number' ? `${page}페이지` : `${label} 페이지`);
+            button.setAttribute(
+                'aria-label',
+                typeof label === 'number' ? `${page}페이지` : `${label} 페이지`,
+            );
             if (current) button.setAttribute('aria-current', 'page');
             button.addEventListener('click', () => {
                 state.page = page;
                 renderList();
                 count.focus({ preventScroll: true });
-                if (count.getBoundingClientRect().top < document.querySelector('.event-navigation').getBoundingClientRect().bottom) {
+                if (
+                    count.getBoundingClientRect().top <
+                    document.querySelector('.event-navigation').getBoundingClientRect().bottom
+                ) {
                     count.scrollIntoView({ behavior: 'instant', block: 'start' });
                 }
             });
@@ -494,27 +575,36 @@
             });
             count.textContent = `${state.query ? '검색 결과' : categoryName(state.category)} ${posts.length}건`;
             count.tabIndex = -1;
-            list.replaceChildren(...posts.slice(offset, offset + pageSize).map((post, position) => {
-                const item = rowTemplate.content.firstElementChild.cloneNode(true);
-                const link = item.querySelector('a');
-                link.href = postUrl(post.id);
-                link.dataset.postId = post.id;
-                const number = item.querySelector('.result-number');
-                number.textContent = post.pinned ? '공지' : posts.length - offset - position;
-                number.classList.toggle('is-pinned', post.pinned);
-                if (post.pinned) number.removeAttribute('aria-hidden');
-                item.querySelector('.result-category').textContent = post.category === 'all' ? '이벤트 안내' : categoryName(post.category);
-                item.querySelector('.result-title').textContent = post.title;
-                const date = item.querySelector('time');
-                date.dateTime = post.publishedAt;
-                date.textContent = dateLabel(post.publishedAt);
-                return item;
-            }));
+            list.replaceChildren(
+                ...posts.slice(offset, offset + pageSize).map((post, position) => {
+                    const item = rowTemplate.content.firstElementChild.cloneNode(true);
+                    const link = item.querySelector('a');
+                    link.href = postUrl(post.id);
+                    link.dataset.postId = post.id;
+                    const number = item.querySelector('.result-number');
+                    number.textContent = post.pinned ? '공지' : posts.length - offset - position;
+                    number.classList.toggle('is-pinned', post.pinned);
+                    if (post.pinned) number.removeAttribute('aria-hidden');
+                    item.querySelector('.result-category').textContent =
+                        post.category === 'all' ? '이벤트 안내' : categoryName(post.category);
+                    item.querySelector('.result-title').textContent = post.title;
+                    const date = item.querySelector('time');
+                    date.dateTime = post.publishedAt;
+                    date.textContent = dateLabel(post.publishedAt);
+                    return item;
+                }),
+            );
             empty.hidden = posts.length > 0;
-            empty.querySelector('p').textContent = state.posts.length === 0 ? '아직 등록된 소식이 없어요.'
-                : state.query ? '검색 결과가 없어요.' : '이 이벤트의 소식은 준비 중이에요.';
-            empty.querySelector('span').textContent = state.posts.length === 0 ? '새로운 발표 소식이 올라오면 이곳에서 확인할 수 있어요.'
-                : '다른 검색어로 찾거나 전체 소식을 확인해 보세요.';
+            empty.querySelector('p').textContent =
+                state.posts.length === 0
+                    ? '아직 등록된 소식이 없어요.'
+                    : state.query
+                      ? '검색 결과가 없어요.'
+                      : '이 이벤트의 소식은 준비 중이에요.';
+            empty.querySelector('span').textContent =
+                state.posts.length === 0
+                    ? '새로운 발표 소식이 올라오면 이곳에서 확인할 수 있어요.'
+                    : '다른 검색어로 찾거나 전체 소식을 확인해 보세요.';
             empty.querySelector('button').hidden = state.posts.length === 0;
             panel.querySelector('.results-column-head').hidden = posts.length === 0;
             pagination.hidden = pages <= 1;
@@ -534,7 +624,10 @@
             adjacent.replaceChildren();
             adjacent.hidden = true;
             if (position < 0) return;
-            [[posts[position + 1], '이전 글'], [posts[position - 1], '다음 글']].forEach(([neighbor, label]) => {
+            [
+                [posts[position + 1], '이전 글'],
+                [posts[position - 1], '다음 글'],
+            ].forEach(([neighbor, label]) => {
                 if (!neighbor) return;
                 const link = document.createElement('a');
                 link.href = postUrl(neighbor.id);
@@ -564,7 +657,9 @@
                 if (previousId) {
                     requestAnimationFrame(() => {
                         if (version !== routeVersion) return;
-                        [...list.querySelectorAll('a')].find((link) => link.dataset.postId === previousId)?.focus({ preventScroll: true });
+                        [...list.querySelectorAll('a')]
+                            .find((link) => link.dataset.postId === previousId)
+                            ?.focus({ preventScroll: true });
                         window.scrollTo({ top: state.scroll, behavior: 'instant' });
                     });
                 }
@@ -576,7 +671,9 @@
             let id = '';
             try {
                 id = route[1] === 'post' && route.length === 3 ? decodeURIComponent(route[2]) : '';
-            } catch { /* 잘못된 주소는 없는 게시글로 처리 */ }
+            } catch {
+                /* 잘못된 주소는 없는 게시글로 처리 */
+            }
             const post = state.posts.find((item) => item.id === id);
             if (!post) {
                 status.querySelector('p').textContent = '게시글을 찾을 수 없어요.';
@@ -584,13 +681,16 @@
                 return;
             }
             state.openId = post.id;
-            detail.querySelector('.result-category').textContent = post.category === 'all' ? '이벤트 안내' : categoryName(post.category);
+            detail.querySelector('.result-category').textContent =
+                post.category === 'all' ? '이벤트 안내' : categoryName(post.category);
             const date = detail.querySelector('time');
             date.dateTime = post.publishedAt;
             date.textContent = dateLabel(post.publishedAt);
             const title = detail.querySelector('h3');
             title.textContent = post.title;
-            detail.querySelector('.result-content').replaceChildren(...post.content.cloneNode(true).childNodes);
+            detail
+                .querySelector('.result-content')
+                .replaceChildren(...post.content.cloneNode(true).childNodes);
             renderAdjacent(post);
             detail.hidden = false;
             if (section.dataset.activeTab === 'results') title.focus({ preventScroll: true });
@@ -622,7 +722,15 @@
             renderList();
         });
         list.addEventListener('click', (event) => {
-            if (!event.target.closest('a') || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (
+                !event.target.closest('a') ||
+                event.button ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            )
+                return;
             state.scroll = scrollY;
             if (location.hash !== '#results') history.replaceState(history.state, '', '#results');
         });
@@ -642,8 +750,10 @@
     const fallbackImage = document.querySelector('.hero-image');
     const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const compactViewport = matchMedia('(max-width: 1200px)');
-    const frameSources = Array.from({ length: 8 }, (_,i) =>
-        'assets/book-sequence/frame-' + String(i).padStart(2, '0') + '.jpg');
+    const frameSources = Array.from(
+        { length: 8 },
+        (_, i) => 'assets/book-sequence/frame-' + String(i).padStart(2, '0') + '.jpg',
+    );
     const context = canvas.getContext('2d', { alpha: false });
     const frameWidth = canvas.width;
     const frameHeight = canvas.height;
@@ -668,13 +778,18 @@
         return t * t * (3 - 2 * t);
     }
     function activeSequence() {
-        return (compactViewport.matches || (images && context)) && !systemMotion.matches
-            && document.documentElement.classList.contains('has-image-sequence');
+        return (
+            (compactViewport.matches || (images && context)) &&
+            !systemMotion.matches &&
+            document.documentElement.classList.contains('has-image-sequence')
+        );
     }
     function visibility() {
         const rect = visual.getBoundingClientRect();
-        return Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0))
-            / Math.max(1, Math.min(rect.height, innerHeight));
+        return (
+            Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0)) /
+            Math.max(1, Math.min(rect.height, innerHeight))
+        );
     }
     function stopFrame() {
         cancelAnimationFrame(animationFrame);
@@ -687,14 +802,15 @@
         stage.classList.remove('is-shining');
     }
     function updateCompletion(progress) {
-        if (progress >= .995 && !hasCompleted) {
+        if (progress >= 0.995 && !hasCompleted) {
             hasCompleted = true;
-            if (visibility() > .15) {
+            if (visibility() > 0.15) {
                 shineTimer = setTimeout(() => {
-                    if (activeSequence() && hasCompleted && visibility() > .15) stage.classList.add('is-shining');
+                    if (activeSequence() && hasCompleted && visibility() > 0.15)
+                        stage.classList.add('is-shining');
                 }, 160);
             }
-        } else if (progress < .90 && hasCompleted) resetShine();
+        } else if (progress < 0.9 && hasCompleted) resetShine();
     }
 
     // 마이크는 마지막 프레임으로 고정해 형태·로고 흔들림 방지
@@ -702,16 +818,28 @@
         if (typeof Path2D === 'undefined') return null;
         const path = new Path2D();
         document.querySelectorAll('#microphoneSilhouette > *').forEach((shape) => {
-            if (shape.tagName.toLowerCase() === 'path') path.addPath(new Path2D(shape.getAttribute('d')));
+            if (shape.tagName.toLowerCase() === 'path')
+                path.addPath(new Path2D(shape.getAttribute('d')));
             if (shape.tagName.toLowerCase() === 'ellipse') {
                 const ellipse = new Path2D();
-                ellipse.ellipse(Number(shape.getAttribute('cx')), Number(shape.getAttribute('cy')),
-                    Number(shape.getAttribute('rx')), Number(shape.getAttribute('ry')), 0, 0, Math.PI * 2);
+                ellipse.ellipse(
+                    Number(shape.getAttribute('cx')),
+                    Number(shape.getAttribute('cy')),
+                    Number(shape.getAttribute('rx')),
+                    Number(shape.getAttribute('ry')),
+                    0,
+                    0,
+                    Math.PI * 2,
+                );
                 path.addPath(ellipse);
             }
             if (shape.tagName.toLowerCase() === 'rect') {
-                path.rect(Number(shape.getAttribute('x')), Number(shape.getAttribute('y')),
-                    Number(shape.getAttribute('width')), Number(shape.getAttribute('height')));
+                path.rect(
+                    Number(shape.getAttribute('x')),
+                    Number(shape.getAttribute('y')),
+                    Number(shape.getAttribute('width')),
+                    Number(shape.getAttribute('height')),
+                );
             }
         });
         return path;
@@ -728,7 +856,7 @@
         const position = clamp(progress) * (images.length - 1);
         const first = Math.floor(position);
         const next = Math.min(first + 1, images.length - 1);
-        const blend = smooth(.35, 1, position - first);
+        const blend = smooth(0.35, 1, position - first);
         context.setTransform(canvas.width / frameWidth, 0, 0, canvas.height / frameHeight, 0, 0);
         context.globalAlpha = 1;
         context.drawImage(images[first], 0, 0, frameWidth, frameHeight);
@@ -749,12 +877,18 @@
         return clamp((scrollY - sectionTop + stageInset) / scrollDistance);
     }
     function animate(timestamp) {
-        if (document.documentElement.classList.contains('site-menu-open')) { stopFrame(); return; }
-        if (!activeSequence()) { stopFrame(); return; }
-        const elapsed = previousTime ? Math.min((timestamp - previousTime) / 1000, .2) : 1 / 60;
+        if (document.documentElement.classList.contains('site-menu-open')) {
+            stopFrame();
+            return;
+        }
+        if (!activeSequence()) {
+            stopFrame();
+            return;
+        }
+        const elapsed = previousTime ? Math.min((timestamp - previousTime) / 1000, 0.2) : 1 / 60;
         previousTime = timestamp;
         currentProgress += (targetProgress - currentProgress) * (1 - Math.exp(-elapsed * 20));
-        if (Math.abs(currentProgress - targetProgress) < .0002) currentProgress = targetProgress;
+        if (Math.abs(currentProgress - targetProgress) < 0.0002) currentProgress = targetProgress;
         if (visibility() > 0) draw(currentProgress);
         else updateCompletion(currentProgress);
         animationFrame = currentProgress === targetProgress ? 0 : requestAnimationFrame(animate);
@@ -792,10 +926,10 @@
         stageInset = parseFloat(getComputedStyle(stage).top) || 0;
         navigationStart = stage.clientHeight + stageInset;
         scrollDistance = compactViewport.matches
-            ? Math.max(1, Math.min(140, stage.clientHeight * .18))
-            : Math.max(1, Math.min(stage.clientHeight * .65, visual.clientHeight * 1.2));
+            ? Math.max(1, Math.min(140, stage.clientHeight * 0.18))
+            : Math.max(1, Math.min(stage.clientHeight * 0.65, visual.clientHeight * 1.2));
         // 마지막 장을 보여준 뒤 배너가 올라가도록 짧은 여유 구간 확보
-        const holdDistance = compactViewport.matches ? 0 : Math.min(120, stage.clientHeight * .12);
+        const holdDistance = compactViewport.matches ? 0 : Math.min(120, stage.clientHeight * 0.12);
         section.style.setProperty('--book-scroll-space', `${scrollDistance + holdDistance}px`);
         updateNavigation();
         requestRender();
@@ -832,7 +966,7 @@
                 images = loaded;
             }
             if (activationDeferred && scrollY > sectionTop + 2) return;
-            if (!activeSequence() && scrollY > sectionTop + stage.clientHeight * .9) {
+            if (!activeSequence() && scrollY > sectionTop + stage.clientHeight * 0.9) {
                 activationDeferred = true;
                 return;
             }
@@ -850,7 +984,8 @@
     // 바로가기는 책 시퀀스를 건너뛰고 이동
     document.querySelectorAll('.event-jump').forEach((link) => {
         link.addEventListener('click', (event) => {
-            if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                return;
             event.preventDefault();
             if (!activeSequence()) {
                 activationDeferred = true;
@@ -863,13 +998,19 @@
                 draw(1);
             }
             activateEventTab(eventTabs[0]);
-            const targetHeading = link.hash === '#annual-calendar'
-                ? document.querySelector('#calendarTitle') : eventsTitle;
+            const targetHeading =
+                link.hash === '#annual-calendar'
+                    ? document.querySelector('#calendarTitle')
+                    : eventsTitle;
             targetHeading.focus({ preventScroll: true });
-            const destination = compactViewport.matches && link.hash === '#annual-calendar'
-                ? document.querySelector('#annual-calendar') : eventsSection;
+            const destination =
+                compactViewport.matches && link.hash === '#annual-calendar'
+                    ? document.querySelector('#annual-calendar')
+                    : eventsSection;
             destination.scrollIntoView({ behavior: 'instant', block: 'start' });
-            requestAnimationFrame(() => destination.scrollIntoView({ behavior: 'instant', block: 'start' }));
+            requestAnimationFrame(() =>
+                destination.scrollIntoView({ behavior: 'instant', block: 'start' }),
+            );
         });
     });
     window.addEventListener('scroll', requestRender, { passive: true });
@@ -881,9 +1022,12 @@
     const heroResize = new ResizeObserver(scheduleMeasure);
     heroResize.observe(visual);
     heroResize.observe(section);
-    new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && activeSequence()) requestRender();
-    }, { threshold: [0, .1] }).observe(visual);
+    new IntersectionObserver(
+        (entries) => {
+            if (entries[0].isIntersecting && activeSequence()) requestRender();
+        },
+        { threshold: [0, 0.1] },
+    ).observe(visual);
     // #ongoing 등 주소의 해시에 해당하는 탭 열기
     function showLinkedTab() {
         const tabName = location.hash.slice(1).split('/')[0];
@@ -900,98 +1044,10 @@
     measure();
     showLinkedTab();
     configureSequence();
-    function initSiteFooter() {
-        const track = document.querySelector('.site-awards-track');
-        if (!track) return;
-        const section = track.closest('.site-awards');
-        const previous = document.querySelector('[data-awards-prev]');
-        const next = document.querySelector('[data-awards-next]');
-        const motion = matchMedia('(prefers-reduced-motion: reduce)');
-        const originals = [...track.children];
-        const duplicate = () => originals.map((item) => {
-            const copy = item.cloneNode(true);
-            copy.dataset.awardsClone = '';
-            copy.setAttribute('aria-hidden', 'true');
-            copy.tabIndex = -1;
-            return copy;
-        });
-        track.prepend(...duplicate());
-        track.append(...duplicate());
-        let cycle = 0;
-        let settleTimer;
-        const normalize = () => {
-            clearTimeout(settleTimer);
-            if (!cycle) return;
-            const offset = track.scrollLeft - cycle;
-            if (offset >= 0 && offset < cycle) return;
-            track.scrollTo({ left: cycle + ((offset % cycle) + cycle) % cycle, behavior: 'instant' });
-        };
-        const pause = document.createElement('button');
-        pause.type = 'button';
-        pause.dataset.awardsPause = '';
-        previous.before(pause);
-        let paused = motion.matches;
-        let visible = false;
-        let hovered = false;
-        let timer;
-        const updatePause = () => {
-            pause.setAttribute('aria-label', paused ? '수상 이력 자동 재생' : '수상 이력 자동 재생 일시정지');
-            pause.innerHTML = paused
-                ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 5 7 5-7 5Z" fill="currentColor" stroke="none"/></svg>'
-                : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10"/></svg>';
-        };
-        const schedule = () => {
-            clearTimeout(timer);
-            const focused = section.contains(document.activeElement) && document.activeElement !== pause;
-            if (paused || !visible || hovered || focused || document.hidden || cycle <= track.clientWidth) return;
-            timer = setTimeout(() => {
-                normalize();
-                const step = track.firstElementChild.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
-                track.scrollBy({ left: step, behavior: motion.matches ? 'instant' : 'smooth' });
-                schedule();
-            }, 3500);
-        };
-        const updateLayout = () => {
-            const phase = cycle ? (((track.scrollLeft - cycle) % cycle) + cycle) % cycle / cycle : 0;
-            cycle = originals[0].offsetLeft - track.firstElementChild.offsetLeft;
-            track.scrollTo({ left: cycle * (1 + phase), behavior: 'instant' });
-            previous.disabled = next.disabled = cycle <= track.clientWidth;
-            schedule();
-        };
-        new ResizeObserver(updateLayout).observe(track);
-        new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(section);
-        track.addEventListener('scroll', () => {
-            clearTimeout(settleTimer);
-            settleTimer = setTimeout(normalize, 160);
-        }, { passive: true });
-        track.addEventListener('scrollend', normalize);
-        const scroll = (direction) => {
-            normalize();
-            track.scrollBy({
-                left: direction * track.clientWidth * .8,
-                behavior: motion.matches ? 'instant' : 'smooth'
-            });
-            schedule();
-        };
-        previous.addEventListener('click', () => scroll(-1));
-        next.addEventListener('click', () => scroll(1));
-        pause.addEventListener('click', () => { paused = !paused; updatePause(); schedule(); });
-        section.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
-        section.addEventListener('pointerleave', () => { hovered = false; schedule(); });
-        section.addEventListener('focusin', schedule);
-        section.addEventListener('focusout', () => queueMicrotask(schedule));
-        track.addEventListener('wheel', schedule, { passive: true });
-        document.addEventListener('visibilitychange', schedule);
-        motion.addEventListener('change', () => { paused = motion.matches; updatePause(); schedule(); });
-        updatePause();
-        updateLayout();
-    }
-
     // 수상작 상세 페이지: 정적 목록의 연도·부문·검색 조건 적용
     function initShowcase(page) {
-        const speech = page.dataset.showcase === 'speech';
         initWorkPlayer(page);
-        if (speech) {
+        if (page.dataset.showcase === 'speech') {
             initSpeechAwards(page);
             return;
         }
@@ -1012,9 +1068,21 @@
 
         function updateStoryOptions() {
             const previous = refine.value;
-            const stories = [...new Set(works.filter((work) => work.dataset.year === state.year
-                && work.dataset.category === state.category).map((work) => work.dataset.story))].sort();
-            refine.replaceChildren(new Option('모든 동화', 'all'), ...stories.map((story) => new Option(story, story)));
+            const stories = [
+                ...new Set(
+                    works
+                        .filter(
+                            (work) =>
+                                work.dataset.year === state.year &&
+                                work.dataset.category === state.category,
+                        )
+                        .map((work) => work.dataset.story),
+                ),
+            ].sort();
+            refine.replaceChildren(
+                new Option('모든 동화', 'all'),
+                ...stories.map((story) => new Option(story, story)),
+            );
             if (stories.includes(previous)) refine.value = previous;
         }
 
@@ -1023,28 +1091,42 @@
             const phoneSearch = rookie && state.year === '2026';
             refineControl.hidden = rookie;
             search.placeholder = phoneSearch ? '이름, 휴대폰 뒷 4자리 검색' : '동화명, 수상자 검색';
-            form.querySelector('label').textContent = phoneSearch ? '이름 또는 휴대폰 번호 뒷 4자리 검색' : '동화명 또는 수상자 검색';
+            form.querySelector('label').textContent = phoneSearch
+                ? '이름 또는 휴대폰 번호 뒷 4자리 검색'
+                : '동화명 또는 수상자 검색';
             const yearWorks = works.filter((work) => work.dataset.year === state.year);
             categories.forEach((button) => {
                 const category = button.dataset.showcaseCategory;
                 button.setAttribute('aria-pressed', String(category === state.category));
-                button.querySelector('[data-category-count]').textContent = yearWorks.filter((work) =>
-                    category === 'all' || work.dataset.category === category).length;
+                button.querySelector('[data-category-count]').textContent = yearWorks.filter(
+                    (work) => category === 'all' || work.dataset.category === category,
+                ).length;
             });
-            const matches = yearWorks.filter((work) => (state.category === 'all' || work.dataset.category === state.category)
-                && (rookie || refine.value === 'all' || work.dataset.story === refine.value)
-                && normalize(work.dataset.search).includes(normalize(state.query)));
+            const matches = yearWorks.filter(
+                (work) =>
+                    (state.category === 'all' || work.dataset.category === state.category) &&
+                    (rookie || refine.value === 'all' || work.dataset.story === refine.value) &&
+                    normalize(work.dataset.search).includes(normalize(state.query)),
+            );
             const visible = new Set(matches.slice(0, state.limit));
-            works.forEach((work) => { work.hidden = !visible.has(work); });
-            const activeCategory = categories.find((button) => button.dataset.showcaseCategory === state.category);
+            works.forEach((work) => {
+                work.hidden = !visible.has(work);
+            });
+            const activeCategory = categories.find(
+                (button) => button.dataset.showcaseCategory === state.category,
+            );
             const label = state.query ? '검색 결과' : activeCategory.firstChild.textContent;
             count.textContent = `${label} ${matches.length}${state.category === 'rookie' ? '명' : '편'}`;
-            caption.textContent = state.category === 'rookie' ? '새로운 가능성을 보여 준, 반가운 목소리들이에요.'
+            caption.textContent =
+                state.category === 'rookie'
+                    ? '새로운 가능성을 보여 준, 반가운 목소리들이에요.'
                     : '자신만의 목소리로 이야기에 생명을 불어넣었어요.';
             empty.hidden = matches.length > 0;
             more.hidden = state.limit >= matches.length;
-            more.firstChild.textContent = state.category === 'rookie' ? '수상자 더 보기 ' : '수상작 더 보기 ';
-            more.querySelector('span').textContent = `${Math.min(state.limit, matches.length)} / ${matches.length}`;
+            more.firstChild.textContent =
+                state.category === 'rookie' ? '수상자 더 보기 ' : '수상작 더 보기 ';
+            more.querySelector('span').textContent =
+                `${Math.min(state.limit, matches.length)} / ${matches.length}`;
         }
 
         year.addEventListener('change', () => {
@@ -1054,14 +1136,19 @@
             updateStoryOptions();
             render();
         });
-        categories.forEach((button) => button.addEventListener('click', () => {
-            state.category = button.dataset.showcaseCategory;
+        categories.forEach((button) =>
+            button.addEventListener('click', () => {
+                state.category = button.dataset.showcaseCategory;
+                state.limit = 9;
+                refine.value = 'all';
+                updateStoryOptions();
+                render();
+            }),
+        );
+        refine.addEventListener('change', () => {
             state.limit = 9;
-            refine.value = 'all';
-            updateStoryOptions();
             render();
-        }));
-        refine.addEventListener('change', () => { state.limit = 9; render(); });
+        });
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             state.query = search.value.trim();
@@ -1095,9 +1182,12 @@
                 focusTarget.focus({ preventScroll: true });
             }
         });
-        collection.querySelectorAll('select').forEach((select) => select.addEventListener('change', () => {
-            if (collection.getBoundingClientRect().top < 0) collection.scrollIntoView({ behavior: 'instant', block: 'start' });
-        }));
+        collection.querySelectorAll('select').forEach((select) =>
+            select.addEventListener('change', () => {
+                if (collection.getBoundingClientRect().top < 0)
+                    collection.scrollIntoView({ behavior: 'instant', block: 'start' });
+            }),
+        );
         updateStoryOptions();
         render();
     }
@@ -1120,17 +1210,17 @@
         let height = 0;
 
         const draw = () => {
-            const amplitude = Math.min(112, height * .19);
-            const spread = Math.min(105, Math.max(52, width * .055));
-            const centers = [.035, .42, .94].map((fraction) => fraction * width);
+            const amplitude = Math.min(112, height * 0.19);
+            const spread = Math.min(105, Math.max(52, width * 0.055));
+            const centers = [0.035, 0.42, 0.94].map((fraction) => fraction * width);
             const points = [];
             for (let x = 0; x < width + 4; x += 4) {
-                let y = height * .46 + Math.sin(x / 95) * 2.5;
+                let y = height * 0.46 + Math.sin(x / 95) * 2.5;
                 centers.forEach((center, index) => {
                     const offset = x - center;
                     const envelope = Math.exp(-Math.pow(offset / spread, 2));
-                    const voice = Math.sin(offset / 20) + Math.sin(offset / 10.5) * .28;
-                    const strength = [.28, 1, .65][index];
+                    const voice = Math.sin(offset / 20) + Math.sin(offset / 10.5) * 0.28;
+                    const strength = [0.28, 1, 0.65][index];
                     y += voice * envelope * amplitude * strength;
                 });
                 points.push(`${x === 0 ? 'M' : 'L'}${x},${y.toFixed(1)}`);
@@ -1146,11 +1236,14 @@
             maskBase.setAttribute('width', width);
             maskBase.setAttribute('height', height);
             const bounds = svg.getBoundingClientRect();
-            const boxes = [...intro.querySelectorAll('.dubbing-intro-copy > *, .dubbing-intro-controls')].map((element) => {
+            const boxes = [
+                ...intro.querySelectorAll('.dubbing-intro-copy > *, .dubbing-intro-controls'),
+            ].map((element) => {
                 const range = document.createRange();
                 range.selectNodeContents(element);
                 const box = element.classList.contains('dubbing-intro-controls')
-                    ? element.getBoundingClientRect() : range.getBoundingClientRect();
+                    ? element.getBoundingClientRect()
+                    : range.getBoundingClientRect();
                 const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
                 rect.setAttribute('x', box.left - bounds.left - 22);
                 rect.setAttribute('y', box.top - bounds.top - 16);
@@ -1168,7 +1261,7 @@
             const micWidth = parseFloat(micStyle.width);
             const micHeight = parseFloat(micStyle.height);
             const matrix = new DOMMatrix(micStyle.transform);
-            const angle = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+            const angle = (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
             micMask.setAttribute('x', centerX - micWidth / 2);
             micMask.setAttribute('y', centerY - micHeight / 2);
             micMask.setAttribute('width', micWidth);
@@ -1184,181 +1277,230 @@
         new ResizeObserver(measure).observe(intro);
         window.addEventListener('resize', measure);
         document.fonts.ready.then(measure);
-        new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
-            update();
-        }, { threshold: .1 }).observe(intro);
+        new IntersectionObserver(
+            ([entry]) => {
+                visible = entry.isIntersecting;
+                update();
+            },
+            { threshold: 0.1 },
+        ).observe(intro);
         document.addEventListener('visibilitychange', update);
         reduced.addEventListener('change', update);
-        new MutationObserver(update).observe(modal, { attributes: true, attributeFilter: ['open'] });
+        new MutationObserver(update).observe(modal, {
+            attributes: true,
+            attributeFilter: ['open'],
+        });
     }
 
     // 기본 select의 값·change 이벤트를 유지하면서 펼침 메뉴만 공통 UI로 표시
     function initShowcaseSelects(page) {
         const controls = [];
-        const closeOthers = (except) => controls.forEach((control) => {
-            if (control !== except) control.close();
-        });
+        const closeOthers = (except) =>
+            controls.forEach((control) => {
+                if (control !== except) control.close();
+            });
 
-        page.querySelectorAll('.showcase-year select, .showcase-refine select').forEach((select, index) => {
-            const wrapper = select.parentElement;
-            const label = select.getAttribute('aria-label') || '항목 선택';
-            const trigger = document.createElement('button');
-            trigger.type = 'button';
-            trigger.className = 'showcase-select-trigger';
-            trigger.setAttribute('role', 'combobox');
-            trigger.setAttribute('aria-haspopup', 'listbox');
-            trigger.setAttribute('aria-expanded', 'false');
-            if (wrapper.classList.contains('showcase-year')) {
-                const caption = document.createElement('span');
-                caption.className = 'showcase-select-caption';
-                caption.textContent = '수상 연도';
-                trigger.append(caption);
-            }
-            const value = document.createElement('span');
-            value.className = 'showcase-select-value';
-            const arrow = document.createElement('span');
-            arrow.className = 'showcase-select-arrow';
-            arrow.setAttribute('aria-hidden', 'true');
-            arrow.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5"/></svg>';
-            trigger.append(value, arrow);
+        page.querySelectorAll('.showcase-year select, .showcase-refine select').forEach(
+            (select, index) => {
+                const wrapper = select.parentElement;
+                const label = select.getAttribute('aria-label') || '항목 선택';
+                const trigger = document.createElement('button');
+                trigger.type = 'button';
+                trigger.className = 'showcase-select-trigger';
+                trigger.setAttribute('role', 'combobox');
+                trigger.setAttribute('aria-haspopup', 'listbox');
+                trigger.setAttribute('aria-expanded', 'false');
+                if (wrapper.classList.contains('showcase-year')) {
+                    const caption = document.createElement('span');
+                    caption.className = 'showcase-select-caption';
+                    caption.textContent = '수상 연도';
+                    trigger.append(caption);
+                }
+                const value = document.createElement('span');
+                value.className = 'showcase-select-value';
+                const arrow = document.createElement('span');
+                arrow.className = 'showcase-select-arrow';
+                arrow.setAttribute('aria-hidden', 'true');
+                arrow.innerHTML =
+                    '<svg viewBox="0 0 20 20" fill="none"><path d="m5 7.5 5 5 5-5"/></svg>';
+                trigger.append(value, arrow);
 
-            const menu = document.createElement('div');
-            menu.className = 'showcase-select-menu';
-            menu.id = `showcaseSelectMenu${index}`;
-            menu.setAttribute('role', 'listbox');
-            menu.setAttribute('aria-label', label);
-            menu.hidden = true;
-            trigger.setAttribute('aria-controls', menu.id);
-            let active = select.selectedIndex;
-            let prefix = '';
-            let prefixTimer;
+                const menu = document.createElement('div');
+                menu.className = 'showcase-select-menu';
+                menu.id = `showcaseSelectMenu${index}`;
+                menu.setAttribute('role', 'listbox');
+                menu.setAttribute('aria-label', label);
+                menu.hidden = true;
+                trigger.setAttribute('aria-controls', menu.id);
+                let active = select.selectedIndex;
+                let prefix = '';
+                let prefixTimer;
 
-            function highlight(position) {
-                active = position;
-                [...menu.children].forEach((option, optionIndex) => option.classList.toggle('is-highlighted', optionIndex === active));
-                const option = menu.children[active];
-                if (option && !menu.hidden) {
-                    trigger.setAttribute('aria-activedescendant', option.id);
-                    if (option.offsetTop < menu.scrollTop) menu.scrollTop = option.offsetTop;
-                    else if (option.offsetTop + option.offsetHeight > menu.scrollTop + menu.clientHeight) {
-                        menu.scrollTop = option.offsetTop + option.offsetHeight - menu.clientHeight;
+                function highlight(position) {
+                    active = position;
+                    [...menu.children].forEach((option, optionIndex) =>
+                        option.classList.toggle('is-highlighted', optionIndex === active),
+                    );
+                    const option = menu.children[active];
+                    if (option && !menu.hidden) {
+                        trigger.setAttribute('aria-activedescendant', option.id);
+                        if (option.offsetTop < menu.scrollTop) menu.scrollTop = option.offsetTop;
+                        else if (
+                            option.offsetTop + option.offsetHeight >
+                            menu.scrollTop + menu.clientHeight
+                        ) {
+                            menu.scrollTop =
+                                option.offsetTop + option.offsetHeight - menu.clientHeight;
+                        }
                     }
                 }
-            }
 
-            function sync() {
-                value.textContent = select.selectedOptions[0]?.textContent || '선택해 주세요';
-                trigger.setAttribute('aria-label', `${label}: ${value.textContent}`);
-                trigger.disabled = select.disabled;
-                menu.replaceChildren(...[...select.options].map((option, optionIndex) => {
-                    const item = document.createElement('div');
-                    item.className = 'showcase-select-option';
-                    item.id = `${menu.id}Option${optionIndex}`;
-                    item.setAttribute('role', 'option');
-                    item.setAttribute('aria-selected', String(option.selected));
-                    if (option.disabled) item.setAttribute('aria-disabled', 'true');
-                    item.dataset.index = optionIndex;
-                    const text = document.createElement('span');
-                    text.textContent = option.textContent;
-                    const check = document.createElement('span');
-                    check.className = 'showcase-select-check';
-                    check.setAttribute('aria-hidden', 'true');
-                    check.textContent = option.selected ? '✓' : '';
-                    item.append(text, check);
-                    return item;
-                }));
-                active = select.selectedIndex;
-                if (!menu.hidden) highlight(active);
-            }
-
-            function close() {
-                menu.hidden = true;
-                wrapper.classList.remove('is-open', 'opens-upward');
-                trigger.setAttribute('aria-expanded', 'false');
-                trigger.removeAttribute('aria-activedescendant');
-                clearTimeout(prefixTimer);
-                prefix = '';
-            }
-
-            const control = { close };
-            controls.push(control);
-
-            function open() {
-                if (select.disabled) return;
-                closeOthers(control);
-                sync();
-                const rect = trigger.getBoundingClientRect();
-                const below = innerHeight - rect.bottom;
-                const upward = below < 220 && rect.top > below;
-                wrapper.classList.toggle('opens-upward', upward);
-                menu.style.maxHeight = `${Math.max(96, Math.min(300, (upward ? rect.top : below) - 18))}px`;
-                wrapper.classList.add('is-open');
-                trigger.setAttribute('aria-expanded', 'true');
-                menu.hidden = false;
-                highlight(select.selectedIndex);
-            }
-
-            function choose(position) {
-                const option = select.options[position];
-                if (!option || option.disabled) return;
-                select.selectedIndex = position;
-                close();
-                select.dispatchEvent(new Event('change', { bubbles: true }));
-                sync();
-                trigger.focus({ preventScroll: true });
-            }
-
-            trigger.addEventListener('click', () => menu.hidden ? open() : close());
-            trigger.addEventListener('keydown', (event) => {
-                const enabled = [...select.options].map((option, optionIndex) => option.disabled ? -1 : optionIndex).filter((position) => position >= 0);
-                if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-                    event.preventDefault();
-                    if (menu.hidden) open();
-                    else if (event.key === 'ArrowDown') highlight(enabled[Math.min(enabled.length - 1, enabled.indexOf(active) + 1)]);
-                    else if (event.key === 'ArrowUp') highlight(enabled[Math.max(0, enabled.indexOf(active) - 1)]);
-                    if (event.key === 'Home') highlight(enabled[0]);
-                    if (event.key === 'End') highlight(enabled.at(-1));
-                } else if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    if (menu.hidden) open();
-                    else choose(active);
-                } else if (event.key === 'Escape') {
-                    if (!menu.hidden) { event.preventDefault(); event.stopPropagation(); close(); }
-                } else if (event.key === 'Tab') close();
-                else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-                    event.preventDefault();
-                    if (menu.hidden) open();
-                    prefix += event.key.toLocaleLowerCase('ko');
-                    clearTimeout(prefixTimer);
-                    prefixTimer = setTimeout(() => { prefix = ''; }, 650);
-                    const match = enabled.find((position) => select.options[position].textContent.toLocaleLowerCase('ko').startsWith(prefix));
-                    if (match !== undefined) highlight(match);
+                function sync() {
+                    value.textContent = select.selectedOptions[0]?.textContent || '선택해 주세요';
+                    trigger.setAttribute('aria-label', `${label}: ${value.textContent}`);
+                    trigger.disabled = select.disabled;
+                    menu.replaceChildren(
+                        ...[...select.options].map((option, optionIndex) => {
+                            const item = document.createElement('div');
+                            item.className = 'showcase-select-option';
+                            item.id = `${menu.id}Option${optionIndex}`;
+                            item.setAttribute('role', 'option');
+                            item.setAttribute('aria-selected', String(option.selected));
+                            if (option.disabled) item.setAttribute('aria-disabled', 'true');
+                            item.dataset.index = optionIndex;
+                            const text = document.createElement('span');
+                            text.textContent = option.textContent;
+                            const check = document.createElement('span');
+                            check.className = 'showcase-select-check';
+                            check.setAttribute('aria-hidden', 'true');
+                            check.textContent = option.selected ? '✓' : '';
+                            item.append(text, check);
+                            return item;
+                        }),
+                    );
+                    active = select.selectedIndex;
+                    if (!menu.hidden) highlight(active);
                 }
-            });
-            menu.addEventListener('pointerdown', (event) => event.preventDefault());
-            menu.addEventListener('click', (event) => {
-                const option = event.target.closest('[role="option"]');
-                if (option) choose(Number(option.dataset.index));
-            });
-            menu.addEventListener('pointermove', (event) => {
-                const option = event.target.closest('[role="option"]');
-                if (option && option.getAttribute('aria-disabled') !== 'true') highlight(Number(option.dataset.index));
-            });
-            select.addEventListener('change', sync);
-            new MutationObserver(sync).observe(select, { childList: true, subtree: true, characterData: true, attributes: true });
-            document.addEventListener('pointerdown', (event) => {
-                if (!wrapper.contains(event.target)) close();
-            });
-            document.addEventListener('scroll', (event) => {
-                if (!menu.hidden && !menu.contains(event.target)) close();
-            }, true);
-            select.hidden = true;
-            select.tabIndex = -1;
-            wrapper.classList.add('is-custom-select');
-            wrapper.append(trigger, menu);
-            sync();
-        });
+
+                function close() {
+                    menu.hidden = true;
+                    wrapper.classList.remove('is-open', 'opens-upward');
+                    trigger.setAttribute('aria-expanded', 'false');
+                    trigger.removeAttribute('aria-activedescendant');
+                    clearTimeout(prefixTimer);
+                    prefix = '';
+                }
+
+                const control = { close };
+                controls.push(control);
+
+                function open() {
+                    if (select.disabled) return;
+                    closeOthers(control);
+                    sync();
+                    const rect = trigger.getBoundingClientRect();
+                    const below = innerHeight - rect.bottom;
+                    const upward = below < 220 && rect.top > below;
+                    wrapper.classList.toggle('opens-upward', upward);
+                    menu.style.maxHeight = `${Math.max(96, Math.min(300, (upward ? rect.top : below) - 18))}px`;
+                    wrapper.classList.add('is-open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                    menu.hidden = false;
+                    highlight(select.selectedIndex);
+                }
+
+                function choose(position) {
+                    const option = select.options[position];
+                    if (!option || option.disabled) return;
+                    select.selectedIndex = position;
+                    close();
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    sync();
+                    trigger.focus({ preventScroll: true });
+                }
+
+                trigger.addEventListener('click', () => (menu.hidden ? open() : close()));
+                trigger.addEventListener('keydown', (event) => {
+                    const enabled = [...select.options]
+                        .map((option, optionIndex) => (option.disabled ? -1 : optionIndex))
+                        .filter((position) => position >= 0);
+                    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+                        event.preventDefault();
+                        if (menu.hidden) open();
+                        else if (event.key === 'ArrowDown')
+                            highlight(
+                                enabled[Math.min(enabled.length - 1, enabled.indexOf(active) + 1)],
+                            );
+                        else if (event.key === 'ArrowUp')
+                            highlight(enabled[Math.max(0, enabled.indexOf(active) - 1)]);
+                        if (event.key === 'Home') highlight(enabled[0]);
+                        if (event.key === 'End') highlight(enabled.at(-1));
+                    } else if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        if (menu.hidden) open();
+                        else choose(active);
+                    } else if (event.key === 'Escape') {
+                        if (!menu.hidden) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            close();
+                        }
+                    } else if (event.key === 'Tab') close();
+                    else if (
+                        event.key.length === 1 &&
+                        !event.ctrlKey &&
+                        !event.metaKey &&
+                        !event.altKey
+                    ) {
+                        event.preventDefault();
+                        if (menu.hidden) open();
+                        prefix += event.key.toLocaleLowerCase('ko');
+                        clearTimeout(prefixTimer);
+                        prefixTimer = setTimeout(() => {
+                            prefix = '';
+                        }, 650);
+                        const match = enabled.find((position) =>
+                            select.options[position].textContent
+                                .toLocaleLowerCase('ko')
+                                .startsWith(prefix),
+                        );
+                        if (match !== undefined) highlight(match);
+                    }
+                });
+                menu.addEventListener('pointerdown', (event) => event.preventDefault());
+                menu.addEventListener('click', (event) => {
+                    const option = event.target.closest('[role="option"]');
+                    if (option) choose(Number(option.dataset.index));
+                });
+                menu.addEventListener('pointermove', (event) => {
+                    const option = event.target.closest('[role="option"]');
+                    if (option && option.getAttribute('aria-disabled') !== 'true')
+                        highlight(Number(option.dataset.index));
+                });
+                select.addEventListener('change', sync);
+                new MutationObserver(sync).observe(select, {
+                    childList: true,
+                    subtree: true,
+                    characterData: true,
+                    attributes: true,
+                });
+                document.addEventListener('pointerdown', (event) => {
+                    if (!wrapper.contains(event.target)) close();
+                });
+                document.addEventListener(
+                    'scroll',
+                    (event) => {
+                        if (!menu.hidden && !menu.contains(event.target)) close();
+                    },
+                    true,
+                );
+                select.hidden = true;
+                select.tabIndex = -1;
+                wrapper.classList.add('is-custom-select');
+                wrapper.append(trigger, menu);
+                sync();
+            },
+        );
         window.addEventListener('resize', () => closeOthers());
     }
 
@@ -1374,9 +1516,13 @@
         const state = { year: year.value, category: 'all', query: '' };
         const celebration = initGrandCelebration(stage);
         const encouragement = groups.find((group) => group.dataset.award === '장려상');
-        const matches = (work) => work.dataset.year === state.year
-            && (state.category === 'all' || work.dataset.category === state.category)
-            && work.dataset.search.normalize('NFC').toLocaleLowerCase('ko').includes(state.query.normalize('NFC').toLocaleLowerCase('ko'));
+        const matches = (work) =>
+            work.dataset.year === state.year &&
+            (state.category === 'all' || work.dataset.category === state.category) &&
+            work.dataset.search
+                .normalize('NFC')
+                .toLocaleLowerCase('ko')
+                .includes(state.query.normalize('NFC').toLocaleLowerCase('ko'));
 
         // 캐릭터의 손 위치를 썸네일 가장자리에 맞춤
         function positionEncouragementArt() {
@@ -1386,26 +1532,40 @@
             if (!works.length) return;
             const section = encouragement.getBoundingClientRect();
             const first = works[0].getBoundingClientRect();
-            const firstRow = works.filter((work) => Math.abs(work.getBoundingClientRect().top - first.top) < 2);
+            const firstRow = works.filter(
+                (work) => Math.abs(work.getBoundingClientRect().top - first.top) < 2,
+            );
             const nextRow = works.find((work) => work.getBoundingClientRect().top > first.top + 2);
             const place = (selector, work, edge) => {
                 const character = encouragement.querySelector(selector);
                 if (!character) return;
                 const photo = work.querySelector('.showcase-thumbnail').getBoundingClientRect();
                 const art = character.getBoundingClientRect();
-                const grip = edge === 'right' ? .23 : .95;
-                const gripY = edge === 'right' ? .755 : .655;
-                const top = Math.round(photo.top - section.top + photo.height * .65 - art.height * gripY);
+                const grip = edge === 'right' ? 0.23 : 0.95;
+                const gripY = edge === 'right' ? 0.755 : 0.655;
+                const top = Math.round(
+                    photo.top - section.top + photo.height * 0.65 - art.height * gripY,
+                );
                 character.style.left = `${Math.round(photo[edge] - section.left - art.width * grip)}px`;
                 character.style.top = `${top}px`;
-                character.style.setProperty('--photo-clip-top', `${Math.max(0, photo.top - section.top - top)}px`);
-                character.style.setProperty('--photo-clip-bottom', `${Math.max(0, top + art.height - photo.bottom + section.top)}px`);
+                character.style.setProperty(
+                    '--photo-clip-top',
+                    `${Math.max(0, photo.top - section.top - top)}px`,
+                );
+                character.style.setProperty(
+                    '--photo-clip-bottom',
+                    `${Math.max(0, top + art.height - photo.bottom + section.top)}px`,
+                );
             };
             place('.encouragement-mouse', firstRow.at(-1), 'right');
             place('.encouragement-hippo', nextRow || works[0], 'left');
         }
-        new ResizeObserver(positionEncouragementArt).observe(encouragement.querySelector('.showcase-grid'));
-        encouragement.querySelectorAll('img').forEach((image) => image.addEventListener('load', positionEncouragementArt));
+        new ResizeObserver(positionEncouragementArt).observe(
+            encouragement.querySelector('.showcase-grid'),
+        );
+        encouragement
+            .querySelectorAll('img')
+            .forEach((image) => image.addEventListener('load', positionEncouragementArt));
 
         function updateGrand() {
             const record = records.find((work) => work.dataset.year === state.year);
@@ -1415,7 +1575,8 @@
             const meta = record.querySelector('.showcase-card-body > p').textContent;
             stage.querySelector('[data-grand-name]').textContent = name;
             stage.querySelector('[data-grand-meta]').textContent = meta;
-            stage.querySelector('[data-grand-edition]').textContent = `${state.year} · 제${Number(state.year) - 2013}회`;
+            stage.querySelector('[data-grand-edition]').textContent =
+                `${state.year} · 제${Number(state.year) - 2013}회`;
             trigger.dataset.video = source.dataset.video;
             trigger.dataset.videoTitle = name;
             trigger.dataset.videoMeta = meta;
@@ -1430,16 +1591,23 @@
                 const works = [...group.querySelectorAll('[data-work]')];
                 const results = works.filter(matches);
                 const visible = new Set(results);
-                works.forEach((work) => { work.hidden = !visible.has(work); });
+                works.forEach((work) => {
+                    work.hidden = !visible.has(work);
+                });
                 group.hidden = results.length === 0;
                 group.querySelector('[data-award-count]').textContent = `${results.length}명`;
                 total += results.length;
             });
             const grandMatch = records.some(matches);
             page.querySelector('[data-speech-count]').textContent = state.query
-                ? `검색 결과 ${total + Number(grandMatch)}편` : `${state.year}년 수상작`;
+                ? `검색 결과 ${total + Number(grandMatch)}편`
+                : `${state.year}년 수상작`;
             page.querySelector('.showcase-empty').hidden = total > 0 || grandMatch;
-            page.querySelector('[data-speech-note]').hidden = !(state.query && grandMatch && total === 0);
+            page.querySelector('[data-speech-note]').hidden = !(
+                state.query &&
+                grandMatch &&
+                total === 0
+            );
             positionEncouragementArt();
         }
 
@@ -1450,14 +1618,20 @@
             updateGrand();
             render();
         });
-        category.addEventListener('change', () => { state.category = category.value; render(); });
+        category.addEventListener('change', () => {
+            state.category = category.value;
+            render();
+        });
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             state.query = input.value.trim();
             render();
         });
         input.addEventListener('input', () => {
-            if (!input.value && state.query) { state.query = ''; render(); }
+            if (!input.value && state.query) {
+                state.query = '';
+                render();
+            }
         });
         page.querySelector('[data-speech-reset]').addEventListener('click', () => {
             Object.assign(state, { category: 'all', query: '' });
@@ -1478,15 +1652,21 @@
         const next = modal.querySelector('[data-player-next]');
         let opener;
         let current;
-        const available = () => [...page.querySelectorAll('.work-trigger[data-video], [data-grand-open]')]
-            .filter((trigger) => trigger.getClientRects().length > 0);
+        const available = () =>
+            [...page.querySelectorAll('.work-trigger[data-video], [data-grand-open]')].filter(
+                (trigger) => trigger.getClientRects().length > 0,
+            );
 
         function select(trigger) {
             current = trigger;
             const card = trigger.closest('.showcase-card');
-            modal.querySelector('#workModalTitle').textContent = card?.querySelector('h3').textContent || trigger.dataset.videoTitle;
-            modal.querySelector('[data-player-meta]').textContent = card?.querySelector('.showcase-card-body > p').textContent || trigger.dataset.videoMeta;
-            modal.querySelector('[data-player-award]').textContent = `${page.dataset.showcase === 'speech' ? '스피치 콘테스트' : '더빙 페스티벌'} · ${trigger.dataset.videoAward}`;
+            modal.querySelector('#workModalTitle').textContent =
+                card?.querySelector('h3').textContent || trigger.dataset.videoTitle;
+            modal.querySelector('[data-player-meta]').textContent =
+                card?.querySelector('.showcase-card-body > p').textContent ||
+                trigger.dataset.videoMeta;
+            modal.querySelector('[data-player-award]').textContent =
+                `${page.dataset.showcase === 'speech' ? '스피치 콘테스트' : '더빙 페스티벌'} · ${trigger.dataset.videoAward}`;
             error.hidden = true;
             video.poster = trigger.querySelector('img').src;
             video.src = trigger.dataset.video;
@@ -1507,7 +1687,13 @@
         modal.addEventListener('click', (event) => {
             if (event.target !== modal) return;
             const rect = modal.getBoundingClientRect();
-            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
+            if (
+                event.clientX < rect.left ||
+                event.clientX > rect.right ||
+                event.clientY < rect.top ||
+                event.clientY > rect.bottom
+            )
+                modal.close();
         });
         modal.addEventListener('close', () => {
             video.pause();
@@ -1534,14 +1720,20 @@
         const trigger = stage.querySelector('[data-celebrate]');
         const mobileStage = matchMedia('(max-width: 760px)');
         const desktopLabel = trigger.getAttribute('aria-label');
-        const updateCelebrationLabel = () => trigger.setAttribute('aria-label', mobileStage.matches ? '대상 수상 축하하기' : desktopLabel);
+        const updateCelebrationLabel = () =>
+            trigger.setAttribute(
+                'aria-label',
+                mobileStage.matches ? '대상 수상 축하하기' : desktopLabel,
+            );
         mobileStage.addEventListener('change', updateCelebrationLabel);
         updateCelebrationLabel();
         const canvas = stage.querySelector('.grand-confetti');
         const context = canvas.getContext('2d');
         const message = stage.querySelector('[data-celebration-message]');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        const pointer = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+        const pointer = matchMedia(
+            '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+        );
         let frame = 0;
         let lightFrame = 0;
         let startY = 0;
@@ -1567,28 +1759,43 @@
             canvas.width = Math.round(stageRect.width * ratio);
             canvas.height = Math.round(stageRect.height * ratio);
             context.setTransform(ratio, 0, 0, ratio, 0, 0);
-            const x = origin.left - stageRect.left + origin.width * .59;
-            const y = origin.top - stageRect.top + origin.width * .43;
+            const x = origin.left - stageRect.left + origin.width * 0.59;
+            const y = origin.top - stageRect.top + origin.width * 0.43;
             const colors = ['#4f8cdb', '#ffa9be', '#b7b3f1', '#f1cc80'];
             const particles = Array.from({ length: 140 }, () => {
-                const angle = -Math.PI / 2 + (Math.random() - .5) * 2.6;
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
                 const speed = 200 + Math.random() * 460;
-                return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-                    spin: (Math.random() - .5) * 12, size: 3 + Math.random() * 5,
-                    color: colors[Math.floor(Math.random() * colors.length)] };
+                return {
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    spin: (Math.random() - 0.5) * 12,
+                    size: 3 + Math.random() * 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                };
             });
             const started = performance.now();
             function drawConfetti(now) {
                 const time = (now - started) / 1000;
                 context.clearRect(0, 0, stageRect.width, stageRect.height);
-                if (time > 2.5 || document.hidden) { stop(); return; }
-                context.globalAlpha = Math.min(1, (2.5 - time) / .6);
+                if (time > 2.5 || document.hidden) {
+                    stop();
+                    return;
+                }
+                context.globalAlpha = Math.min(1, (2.5 - time) / 0.6);
                 particles.forEach((particle) => {
                     context.save();
-                    context.translate(x + particle.vx * time, y + particle.vy * time + 240 * time * time);
+                    context.translate(
+                        x + particle.vx * time,
+                        y + particle.vy * time + 240 * time * time,
+                    );
                     context.rotate(particle.spin * time);
                     context.fillStyle = particle.color;
-                    context.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size * .55);
+                    context.fillRect(
+                        -particle.size / 2,
+                        -particle.size / 2,
+                        particle.size,
+                        particle.size * 0.55,
+                    );
                     context.restore();
                 });
                 frame = requestAnimationFrame(drawConfetti);
@@ -1630,15 +1837,21 @@
             if (!suppressClick || event.detail === 0) burst();
             suppressClick = false;
         });
-        new IntersectionObserver(([entry]) => {
-            stage.classList.toggle('is-stage-visible', entry.isIntersecting);
-            if (!entry.isIntersecting) stop();
-        }, { threshold: .05 }).observe(stage);
+        new IntersectionObserver(
+            ([entry]) => {
+                stage.classList.toggle('is-stage-visible', entry.isIntersecting);
+                if (!entry.isIntersecting) stop();
+            },
+            { threshold: 0.05 },
+        ).observe(stage);
         stage.addEventListener('pointermove', (event) => {
             if (!pointer.matches || event.pointerType === 'touch') return;
             cancelAnimationFrame(lightFrame);
             const rect = stage.getBoundingClientRect();
-            const position = Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100));
+            const position = Math.max(
+                0,
+                Math.min(100, ((event.clientX - rect.left) / rect.width) * 100),
+            );
             lightFrame = requestAnimationFrame(() => {
                 lightSurface.style.setProperty('--stage-light-x', `${position}%`);
                 lightFrame = 0;
@@ -1650,7 +1863,15 @@
         });
         reduced.addEventListener('change', stop);
         window.addEventListener('resize', stop, { passive: true });
-        document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-        return { reset() { stop(); release(); message.textContent = ''; } };
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stop();
+        });
+        return {
+            reset() {
+                stop();
+                release();
+                message.textContent = '';
+            },
+        };
     }
 })();
