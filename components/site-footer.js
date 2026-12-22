@@ -18,7 +18,7 @@
                                 loading="lazy"
                             />
                         </a>
-                        <p>이야기와 함께 자라는 자신감.</p>
+                        <p>영어동화 세상, 리틀팍스</p>
                     </div>
                     <div class="site-family">
                         <p class="site-family-label">FAMILY SITE</p>
