@@ -1051,12 +1051,9 @@
             initSpeechAwards(page);
             return;
         }
-        const collection = page.querySelector('.showcase-collection');
         const works = [...page.querySelectorAll('[data-work]')];
         const categories = [...page.querySelectorAll('[data-showcase-category]')];
         const year = page.querySelector('[data-showcase-year]');
-        const refine = page.querySelector('[data-showcase-refine]');
-        const refineControl = refine.closest('.showcase-refine');
         const form = page.querySelector('.showcase-search');
         const search = form.querySelector('input');
         const count = page.querySelector('[data-showcase-count]');
@@ -1066,30 +1063,9 @@
         const state = { year: year.value, category: 'artist', query: '', limit: 9 };
         const normalize = (text) => text.normalize('NFC').toLocaleLowerCase('ko');
 
-        function updateStoryOptions() {
-            const previous = refine.value;
-            const stories = [
-                ...new Set(
-                    works
-                        .filter(
-                            (work) =>
-                                work.dataset.year === state.year &&
-                                work.dataset.category === state.category,
-                        )
-                        .map((work) => work.dataset.story),
-                ),
-            ].sort();
-            refine.replaceChildren(
-                new Option('모든 동화', 'all'),
-                ...stories.map((story) => new Option(story, story)),
-            );
-            if (stories.includes(previous)) refine.value = previous;
-        }
-
         function render() {
             const rookie = state.category === 'rookie';
             const phoneSearch = rookie && state.year === '2026';
-            refineControl.hidden = rookie;
             search.placeholder = phoneSearch ? '이름, 휴대폰 뒷 4자리 검색' : '동화명, 수상자 검색';
             form.querySelector('label').textContent = phoneSearch
                 ? '이름 또는 휴대폰 번호 뒷 4자리 검색'
@@ -1105,7 +1081,6 @@
             const matches = yearWorks.filter(
                 (work) =>
                     (state.category === 'all' || work.dataset.category === state.category) &&
-                    (rookie || refine.value === 'all' || work.dataset.story === refine.value) &&
                     normalize(work.dataset.search).includes(normalize(state.query)),
             );
             const visible = new Set(matches.slice(0, state.limit));
@@ -1132,23 +1107,15 @@
         year.addEventListener('change', () => {
             state.year = year.value;
             state.limit = 9;
-            refine.value = 'all';
-            updateStoryOptions();
             render();
         });
         categories.forEach((button) =>
             button.addEventListener('click', () => {
                 state.category = button.dataset.showcaseCategory;
                 state.limit = 9;
-                refine.value = 'all';
-                updateStoryOptions();
                 render();
             }),
         );
-        refine.addEventListener('change', () => {
-            state.limit = 9;
-            render();
-        });
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             state.query = search.value.trim();
@@ -1165,8 +1132,6 @@
         page.querySelector('[data-showcase-reset]').addEventListener('click', () => {
             Object.assign(state, { category: 'artist', query: '', limit: 9 });
             search.value = '';
-            refine.value = 'all';
-            updateStoryOptions();
             render();
             search.focus({ preventScroll: true });
         });
@@ -1182,13 +1147,6 @@
                 focusTarget.focus({ preventScroll: true });
             }
         });
-        collection.querySelectorAll('select').forEach((select) =>
-            select.addEventListener('change', () => {
-                if (collection.getBoundingClientRect().top < 0)
-                    collection.scrollIntoView({ behavior: 'instant', block: 'start' });
-            }),
-        );
-        updateStoryOptions();
         render();
     }
 
