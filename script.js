@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    initSiteFooter();
+
     const showcasePage = document.querySelector('[data-showcase]');
     if (showcasePage) {
         initShowcase(showcasePage);
@@ -892,6 +894,93 @@
     measure();
     showLinkedTab();
     configureSequence();
+    function initSiteFooter() {
+        const track = document.querySelector('.site-awards-track');
+        if (!track) return;
+        const section = track.closest('.site-awards');
+        const previous = document.querySelector('[data-awards-prev]');
+        const next = document.querySelector('[data-awards-next]');
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const originals = [...track.children];
+        const duplicate = () => originals.map((item) => {
+            const copy = item.cloneNode(true);
+            copy.dataset.awardsClone = '';
+            copy.setAttribute('aria-hidden', 'true');
+            copy.tabIndex = -1;
+            return copy;
+        });
+        track.prepend(...duplicate());
+        track.append(...duplicate());
+        let cycle = 0;
+        let settleTimer;
+        const normalize = () => {
+            clearTimeout(settleTimer);
+            if (!cycle) return;
+            const offset = track.scrollLeft - cycle;
+            if (offset >= 0 && offset < cycle) return;
+            track.scrollTo({ left: cycle + ((offset % cycle) + cycle) % cycle, behavior: 'instant' });
+        };
+        const pause = document.createElement('button');
+        pause.type = 'button';
+        pause.dataset.awardsPause = '';
+        previous.before(pause);
+        let paused = motion.matches;
+        let visible = false;
+        let hovered = false;
+        let timer;
+        const updatePause = () => {
+            pause.setAttribute('aria-label', paused ? '수상 이력 자동 재생' : '수상 이력 자동 재생 일시정지');
+            pause.innerHTML = paused
+                ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 5 7 5-7 5Z" fill="currentColor" stroke="none"/></svg>'
+                : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10"/></svg>';
+        };
+        const schedule = () => {
+            clearTimeout(timer);
+            const focused = section.contains(document.activeElement) && document.activeElement !== pause;
+            if (paused || !visible || hovered || focused || document.hidden || cycle <= track.clientWidth) return;
+            timer = setTimeout(() => {
+                normalize();
+                const step = track.firstElementChild.offsetWidth + parseFloat(getComputedStyle(track).columnGap);
+                track.scrollBy({ left: step, behavior: motion.matches ? 'instant' : 'smooth' });
+                schedule();
+            }, 3500);
+        };
+        const updateLayout = () => {
+            const phase = cycle ? (((track.scrollLeft - cycle) % cycle) + cycle) % cycle / cycle : 0;
+            cycle = originals[0].offsetLeft - track.firstElementChild.offsetLeft;
+            track.scrollTo({ left: cycle * (1 + phase), behavior: 'instant' });
+            previous.disabled = next.disabled = cycle <= track.clientWidth;
+            schedule();
+        };
+        new ResizeObserver(updateLayout).observe(track);
+        new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(section);
+        track.addEventListener('scroll', () => {
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(normalize, 160);
+        }, { passive: true });
+        track.addEventListener('scrollend', normalize);
+        const scroll = (direction) => {
+            normalize();
+            track.scrollBy({
+                left: direction * track.clientWidth * .8,
+                behavior: motion.matches ? 'instant' : 'smooth'
+            });
+            schedule();
+        };
+        previous.addEventListener('click', () => scroll(-1));
+        next.addEventListener('click', () => scroll(1));
+        pause.addEventListener('click', () => { paused = !paused; updatePause(); schedule(); });
+        section.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { hovered = true; schedule(); } });
+        section.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+        section.addEventListener('focusin', schedule);
+        section.addEventListener('focusout', () => queueMicrotask(schedule));
+        track.addEventListener('wheel', schedule, { passive: true });
+        document.addEventListener('visibilitychange', schedule);
+        motion.addEventListener('change', () => { paused = motion.matches; updatePause(); schedule(); });
+        updatePause();
+        updateLayout();
+    }
+
     // 수상작 상세 페이지: 정적 목록의 연도·부문·검색 조건 적용
     function initShowcase(page) {
         const speech = page.dataset.showcase === 'speech';
@@ -905,6 +994,7 @@
         const categories = [...page.querySelectorAll('[data-showcase-category]')];
         const year = page.querySelector('[data-showcase-year]');
         const refine = page.querySelector('[data-showcase-refine]');
+        const refineControl = refine.closest('.showcase-refine');
         const form = page.querySelector('.showcase-search');
         const search = form.querySelector('input');
         const count = page.querySelector('[data-showcase-count]');
@@ -923,6 +1013,11 @@
         }
 
         function render() {
+            const rookie = state.category === 'rookie';
+            const phoneSearch = rookie && state.year === '2026';
+            refineControl.hidden = rookie;
+            search.placeholder = phoneSearch ? '이름, 휴대폰 뒷 4자리 검색' : '동화명, 수상자 검색';
+            form.querySelector('label').textContent = phoneSearch ? '이름 또는 휴대폰 번호 뒷 4자리 검색' : '동화명 또는 수상자 검색';
             const yearWorks = works.filter((work) => work.dataset.year === state.year);
             categories.forEach((button) => {
                 const category = button.dataset.showcaseCategory;
@@ -931,7 +1026,7 @@
                     category === 'all' || work.dataset.category === category).length;
             });
             const matches = yearWorks.filter((work) => (state.category === 'all' || work.dataset.category === state.category)
-                && (refine.value === 'all' || work.dataset.story === refine.value)
+                && (rookie || refine.value === 'all' || work.dataset.story === refine.value)
                 && normalize(work.dataset.search).includes(normalize(state.query)));
             const visible = new Set(matches.slice(0, state.limit));
             works.forEach((work) => { work.hidden = !visible.has(work); });
@@ -1431,6 +1526,11 @@
     function initGrandCelebration(stage) {
         const lightSurface = stage.closest('.speech-celebration-scene') || stage;
         const trigger = stage.querySelector('[data-celebrate]');
+        const mobileStage = matchMedia('(max-width: 760px)');
+        const desktopLabel = trigger.getAttribute('aria-label');
+        const updateCelebrationLabel = () => trigger.setAttribute('aria-label', mobileStage.matches ? '대상 수상 축하하기' : desktopLabel);
+        mobileStage.addEventListener('change', updateCelebrationLabel);
+        updateCelebrationLabel();
         const canvas = stage.querySelector('.grand-confetti');
         const context = canvas.getContext('2d');
         const message = stage.querySelector('[data-celebration-message]');
