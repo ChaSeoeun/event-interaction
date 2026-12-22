@@ -393,7 +393,7 @@
     // 첫 화면 연출 중 하단 유지, 이후 배너와 함께 올라가 상단 고정
     function updateNavigation() {
         const top = navigationMarker.getBoundingClientRect().top;
-        const floating = top > navigationStart;
+        const floating = Boolean(activeSequence()) && top > navigationStart;
         navigationScope.classList.toggle('has-floating-navigation', floating);
         eventNavigation.classList.toggle('is-floating', floating);
         eventNavigation.classList.toggle('is-stuck', top <= 0);
@@ -656,6 +656,7 @@
     let animationFrame = 0;
     let previousTime = 0;
     let sectionTop = 0;
+    let stageInset = 0;
     let scrollDistance = 1;
     let hasCompleted = false;
     let shineTimer = 0;
@@ -745,9 +746,10 @@
         updateCompletion(progress);
     }
     function progressAtScroll() {
-        return clamp((scrollY - sectionTop) / scrollDistance);
+        return clamp((scrollY - sectionTop + stageInset) / scrollDistance);
     }
     function animate(timestamp) {
+        if (document.documentElement.classList.contains('site-menu-open')) { stopFrame(); return; }
         if (!activeSequence()) { stopFrame(); return; }
         const elapsed = previousTime ? Math.min((timestamp - previousTime) / 1000, .2) : 1 / 60;
         previousTime = timestamp;
@@ -759,6 +761,7 @@
         if (!animationFrame) previousTime = 0;
     }
     function requestRender() {
+        if (document.documentElement.classList.contains('site-menu-open')) return;
         updateNavigation();
         if (!activeSequence()) {
             if (activationDeferred && scrollY <= sectionTop + 2 && !systemMotion.matches) {
@@ -784,8 +787,10 @@
         if (!animationFrame) animationFrame = requestAnimationFrame(animate);
     }
     function measure() {
+        if (document.documentElement.classList.contains('site-menu-open')) return;
         sectionTop = section.getBoundingClientRect().top + scrollY;
-        navigationStart = stage.clientHeight;
+        stageInset = parseFloat(getComputedStyle(stage).top) || 0;
+        navigationStart = stage.clientHeight + stageInset;
         scrollDistance = compactViewport.matches
             ? Math.max(1, Math.min(140, stage.clientHeight * .18))
             : Math.max(1, Math.min(stage.clientHeight * .65, visual.clientHeight * 1.2));
@@ -870,6 +875,7 @@
     window.addEventListener('scroll', requestRender, { passive: true });
     window.addEventListener('resize', scheduleMeasure, { passive: true });
     window.addEventListener('pageshow', scheduleMeasure);
+    window.addEventListener('site-menu-close', scheduleMeasure);
     compactViewport.addEventListener('change', configureSequence);
     systemMotion.addEventListener('change', configureSequence);
     const heroResize = new ResizeObserver(scheduleMeasure);
