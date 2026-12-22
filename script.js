@@ -924,7 +924,11 @@
         if (document.documentElement.classList.contains('site-menu-open')) return;
         sectionTop = section.getBoundingClientRect().top + scrollY;
         stageInset = parseFloat(getComputedStyle(stage).top) || 0;
-        navigationStart = stage.clientHeight + stageInset;
+        const reservedHeaderHeight =
+            parseFloat(
+                getComputedStyle(document.documentElement).getPropertyValue('--site-header-height'),
+            ) || stageInset;
+        navigationStart = stage.clientHeight + reservedHeaderHeight;
         scrollDistance = compactViewport.matches
             ? Math.max(1, Math.min(140, stage.clientHeight * 0.18))
             : Math.max(1, Math.min(stage.clientHeight * 0.65, visual.clientHeight * 1.2));
@@ -1017,6 +1021,7 @@
     window.addEventListener('resize', scheduleMeasure, { passive: true });
     window.addEventListener('pageshow', scheduleMeasure);
     window.addEventListener('site-menu-close', scheduleMeasure);
+    window.addEventListener('site-header-disclosure-change', scheduleMeasure);
     compactViewport.addEventListener('change', configureSequence);
     systemMotion.addEventListener('change', configureSequence);
     const heroResize = new ResizeObserver(scheduleMeasure);

@@ -7,19 +7,32 @@
     slot.innerHTML = /* HTML */ `
         <header class="site-header">
             <div class="site-header-inner">
-                <a
-                    class="site-brand"
-                    href="https://www.littlefox.co.kr/ko/main"
-                    aria-label="리틀팍스 홈"
-                >
-                    <img
-                        src="https://www.littlefox.co.kr/static/layout/global/img/common/header_logo.png"
-                        alt="Little Fox"
-                        width="75"
-                        height="38"
-                    />
-                    <span class="sr-only">영어동화 세상, 리틀팍스</span>
-                </a>
+                <div class="site-brand-group">
+                    <a
+                        class="site-brand"
+                        href="https://www.littlefox.co.kr/ko/main"
+                        aria-label="리틀팍스 홈"
+                    >
+                        <img
+                            src="https://www.littlefox.co.kr/static/layout/global/img/common/header_logo.png"
+                            alt="Little Fox"
+                            width="75"
+                            height="38"
+                        />
+                        <span class="site-brand-tagline sr-only">영어동화 세상, 리틀팍스</span>
+                    </a>
+                    <button
+                        class="site-content-toggle"
+                        type="button"
+                        aria-label="콘텐츠 메뉴 펼치기"
+                        aria-expanded="false"
+                        aria-controls="sitePrimaryNavigation siteSearchForm"
+                    >
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="m5 7.5 5 5 5-5" />
+                        </svg>
+                    </button>
+                </div>
                 <button
                     class="site-menu-toggle"
                     type="button"
@@ -27,7 +40,6 @@
                     aria-expanded="false"
                     aria-controls="siteHeaderContent"
                 >
-                    <span data-site-menu-label>메뉴</span>
                     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                         <path class="site-menu-line-top" d="M3 6h14" />
                         <path class="site-menu-line-middle" d="M3 10h14" />
@@ -37,7 +49,11 @@
                 <div class="site-header-content" id="siteHeaderContent">
                     <div class="site-menu-group site-menu-content">
                         <h2 class="site-menu-heading" id="siteContentMenuTitle">학습 콘텐츠</h2>
-                        <nav class="site-navigation" aria-labelledby="siteContentMenuTitle">
+                        <nav
+                            class="site-navigation"
+                            id="sitePrimaryNavigation"
+                            aria-labelledby="siteContentMenuTitle"
+                        >
                             <a href="https://www.littlefox.co.kr/ko/readers">동화</a>
                             <a href="https://www.littlefox.co.kr/ko/songs">동요</a>
                             <a href="https://www.littlefox.co.kr/ko/games">게임</a>
@@ -73,6 +89,7 @@
                     </div>
                     <form
                         class="site-search"
+                        id="siteSearchForm"
                         role="search"
                         aria-label="리틀팍스 통합 검색"
                         method="post"
@@ -96,6 +113,16 @@
                         </button>
                     </form>
                 </div>
+            </div>
+            <div class="site-header-preview" role="group" aria-label="헤더 디자인 비교">
+                <button type="button" data-header-variant="a" aria-pressed="true">
+                    A
+                    <span>한 줄</span>
+                </button>
+                <button type="button" data-header-variant="b" aria-pressed="false">
+                    B
+                    <span>두 줄</span>
+                </button>
             </div>
         </header>
     `;
@@ -131,7 +158,6 @@
         menu.inert = !open && compactLayout.matches;
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-        toggle.querySelector('[data-site-menu-label]').textContent = open ? '닫기' : '메뉴';
     };
 
     header.classList.add('has-menu-toggle');
@@ -157,6 +183,54 @@
     });
 
     const search = header.querySelector('.site-search');
+    const contentToggle = header.querySelector('.site-content-toggle');
+    const primaryNavigation = header.querySelector('.site-navigation');
+    let desktopMenuOpen = false;
+    const syncDesktopMenu = () => {
+        const scrolled =
+            root.dataset.headerVariant === 'b' && !compactLayout.matches && window.scrollY > 1;
+        if (!scrolled) desktopMenuOpen = false;
+        const collapsed = scrolled && !desktopMenuOpen;
+        const changed =
+            header.classList.contains('has-scrolled-menu') !== scrolled ||
+            header.classList.contains('is-content-collapsed') !== collapsed;
+        header.classList.toggle('has-scrolled-menu', scrolled);
+        header.classList.toggle('is-content-collapsed', collapsed);
+        root.classList.toggle('site-header-has-scrolled-menu', scrolled);
+        root.classList.toggle('site-header-content-collapsed', collapsed);
+        contentToggle.setAttribute('aria-expanded', String(scrolled && desktopMenuOpen));
+        contentToggle.setAttribute(
+            'aria-label',
+            desktopMenuOpen ? '콘텐츠 메뉴 접기' : '콘텐츠 메뉴 펼치기',
+        );
+        if (
+            collapsed &&
+            (primaryNavigation.contains(document.activeElement) ||
+                search.contains(document.activeElement))
+        ) {
+            contentToggle.focus({ preventScroll: true });
+        }
+        primaryNavigation.inert = collapsed;
+        search.inert = collapsed;
+        if (changed) window.dispatchEvent(new Event('site-header-disclosure-change'));
+    };
+    contentToggle.addEventListener('click', () => {
+        desktopMenuOpen = !desktopMenuOpen;
+        syncDesktopMenu();
+    });
+    header.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && desktopMenuOpen) {
+            desktopMenuOpen = false;
+            syncDesktopMenu();
+            contentToggle.focus({ preventScroll: true });
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (desktopMenuOpen && !header.contains(event.target)) {
+            desktopMenuOpen = false;
+            syncDesktopMenu();
+        }
+    });
     search.addEventListener('submit', () => {
         const bytes = new TextEncoder().encode(
             search.querySelector('input[type="search"]').value.trim(),
@@ -182,6 +256,7 @@
             compact = window.scrollY > threshold;
         }
         header.classList.toggle('is-compact', compact);
+        syncDesktopMenu();
     };
     const scheduleScroll = () => {
         if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
@@ -194,5 +269,36 @@
         observer.observe(heroStage.closest('.hero-scroll'));
         observer.observe(slot);
     }
+
+    const previewButtons = header.querySelectorAll('[data-header-variant]');
+    const variantStorageKey = 'littlefox-header-variant';
+    const setHeaderVariant = (variant, persist = false) => {
+        variant = variant === 'b' ? 'b' : 'a';
+        root.dataset.headerVariant = variant;
+        previewButtons.forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.headerVariant === variant));
+        });
+        syncDesktopMenu();
+        if (persist) {
+            try {
+                localStorage.setItem(variantStorageKey, variant);
+            } catch {
+                // Preview switching also works when browser storage is unavailable.
+            }
+        }
+        window.dispatchEvent(new Event('resize'));
+    };
+    previewButtons.forEach((button) => {
+        button.addEventListener('click', () =>
+            setHeaderVariant(button.dataset.headerVariant, true),
+        );
+    });
+    let savedVariant = 'a';
+    try {
+        savedVariant = localStorage.getItem(variantStorageKey) || 'a';
+    } catch {
+        // Keep the default layout when browser storage is unavailable.
+    }
+    setHeaderVariant(savedVariant);
     updateScroll();
 })();
