@@ -1052,15 +1052,20 @@
             return;
         }
         const works = [...page.querySelectorAll('[data-work]')];
+        // 불러올 때 한 번만 섞고, 탭·연도·검색 조건을 바꿀 때는 순서를 유지합니다.
+        for (let index = works.length - 1; index > 0; index--) {
+            const randomIndex = Math.floor(Math.random() * (index + 1));
+            [works[index], works[randomIndex]] = [works[randomIndex], works[index]];
+        }
+        page.querySelector('.showcase-grid').append(...works);
         const categories = [...page.querySelectorAll('[data-showcase-category]')];
         const year = page.querySelector('[data-showcase-year]');
         const form = page.querySelector('.showcase-search');
         const search = form.querySelector('input');
         const count = page.querySelector('[data-showcase-count]');
         const caption = page.querySelector('[data-showcase-caption]');
-        const more = page.querySelector('[data-showcase-more]');
         const empty = page.querySelector('.showcase-empty');
-        const state = { year: year.value, category: 'artist', query: '', limit: 9 };
+        const state = { year: year.value, category: 'artist', query: '' };
         const normalize = (text) => text.normalize('NFC').toLocaleLowerCase('ko');
 
         function render() {
@@ -1083,7 +1088,7 @@
                     (state.category === 'all' || work.dataset.category === state.category) &&
                     normalize(work.dataset.search).includes(normalize(state.query)),
             );
-            const visible = new Set(matches.slice(0, state.limit));
+            const visible = new Set(matches);
             works.forEach((work) => {
                 work.hidden = !visible.has(work);
             });
@@ -1097,55 +1102,34 @@
                     ? '새로운 가능성을 보여 준, 반가운 목소리들이에요.'
                     : '자신만의 목소리로 이야기에 생명을 불어넣었어요.';
             empty.hidden = matches.length > 0;
-            more.hidden = state.limit >= matches.length;
-            more.firstChild.textContent =
-                state.category === 'rookie' ? '수상자 더 보기 ' : '수상작 더 보기 ';
-            more.querySelector('span').textContent =
-                `${Math.min(state.limit, matches.length)} / ${matches.length}`;
         }
 
         year.addEventListener('change', () => {
             state.year = year.value;
-            state.limit = 9;
             render();
         });
         categories.forEach((button) =>
             button.addEventListener('click', () => {
                 state.category = button.dataset.showcaseCategory;
-                state.limit = 9;
                 render();
             }),
         );
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             state.query = search.value.trim();
-            state.limit = 9;
             render();
         });
         search.addEventListener('input', () => {
             if (!search.value && state.query) {
                 state.query = '';
-                state.limit = 9;
                 render();
             }
         });
         page.querySelector('[data-showcase-reset]').addEventListener('click', () => {
-            Object.assign(state, { category: 'artist', query: '', limit: 9 });
+            Object.assign(state, { category: 'artist', query: '' });
             search.value = '';
             render();
             search.focus({ preventScroll: true });
-        });
-        more.addEventListener('click', () => {
-            const previous = new Set(works.filter((work) => !work.hidden));
-            state.limit += 9;
-            render();
-            // 더보기 버튼이 사라져도 키보드 탐색 위치 유지
-            const firstNew = works.find((work) => !work.hidden && !previous.has(work));
-            const focusTarget = firstNew?.querySelector('.work-trigger') || firstNew;
-            if (focusTarget) {
-                if (focusTarget === firstNew) focusTarget.tabIndex = -1;
-                focusTarget.focus({ preventScroll: true });
-            }
         });
         render();
     }
