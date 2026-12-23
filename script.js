@@ -924,11 +924,7 @@
         if (document.documentElement.classList.contains('site-menu-open')) return;
         sectionTop = section.getBoundingClientRect().top + scrollY;
         stageInset = parseFloat(getComputedStyle(stage).top) || 0;
-        const reservedHeaderHeight =
-            parseFloat(
-                getComputedStyle(document.documentElement).getPropertyValue('--site-header-height'),
-            ) || stageInset;
-        navigationStart = stage.clientHeight + reservedHeaderHeight;
+        navigationStart = stage.clientHeight + stageInset;
         scrollDistance = compactViewport.matches
             ? Math.max(1, Math.min(140, stage.clientHeight * 0.18))
             : Math.max(1, Math.min(stage.clientHeight * 0.65, visual.clientHeight * 1.2));

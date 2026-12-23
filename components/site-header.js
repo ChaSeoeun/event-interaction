@@ -188,7 +188,9 @@
     let desktopMenuOpen = false;
     const syncDesktopMenu = () => {
         const scrolled =
-            root.dataset.headerVariant === 'b' && !compactLayout.matches && window.scrollY > 1;
+            root.dataset.headerVariant === 'b' &&
+            !compactLayout.matches &&
+            header.classList.contains('is-compact');
         if (!scrolled) desktopMenuOpen = false;
         const collapsed = scrolled && !desktopMenuOpen;
         const changed =
